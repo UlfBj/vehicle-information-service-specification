@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset='UTF-8'>
-    <title>COVESA VISS version 3.2.5-Services</title>
+    <title>COVESA VISS version 4.0.0-Services</title>
     <script src='https://www.w3.org/Tools/respec/respec-w3c' class='remove' defer></script>
     <script class='remove'>
       var respecConfig = {
@@ -28,22 +28,22 @@
           companyURL: "https://etri.re.kr/eng/main/main.etri",
           w3cid: 34457
         }],
-        edDraftURI: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v3.2.5/spec/VISSv3.2.5_Services.html",
-        shortName: "viss3.2-services",
+        edDraftURI: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html",
+        shortName: "viss4.0.0-services",
         localBiblio: {
           "CORE": {
-            title: "COVESA VISS version 3.2 - Core",
-            href: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v3.2.5/spec/VISSv3.2.5_Core.html",
+            title: "COVESA VISS version 4.0.0 - Core",
+            href: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html",
             publisher: "Ulf Bjorkengren; Wonsuk Lee"
           },
           "PAYLOAD ENCODING": {
-            title: "COVESA VISS version 3.2 - PayloadEncoding",
-            href: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v3.2.5/spec/VISSv3.2.5_PayloadEncoding.html",
+            title: "COVESA VISS version 4.0.0 - PayloadEncoding",
+            href: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_PayloadEncoding.html",
             publisher: "Ulf Bjorkengren; Wonsuk Lee"
           },
           "TRANSPORT": {
-            title: "COVESA VISS version 3.2-Transport",
-            href: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v3.2.5/spec/VISSv3.2.5_Transport.html",
+            title: "COVESA VISS version 4.0.0-Transport",
+            href: "https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Transport.html",
             publisher: "Ulf Bjorkengren; Wonsuk Lee"
           }
         }
@@ -140,11 +140,13 @@
         The <a href="https://github.com/COVESA/vehicle-information-service-specification/releases/tag/v3.1">version 3.1</a>
         replaced the VSS rule set for how to define the content of a tree with the HIM data profile rule set
         and included support for the Unix domain socket transport protocol.<br>
-        This specification, version 3.2, extends the usage of the HIM data model to also include the HIM service profile.
+        The <a href="https://github.com/COVESA/vehicle-information-service-specification/releases/tag/v3.3">version 3.3</a>
+        added support for the HIM data profile and for multiple tree Read and multiple data Update over HTTP.<br>
+        This specification, version 4.0.0, extends the usage of the HIM data model to also include the HIM service profile.
       </p>     
       <p>
         There are four parts to this specification, [[CORE]], [[TRANSPORT]], [[PAYLOAD ENCODING]], and SERVICES.
-        This document, the VISS version 3.2 SERVICES specification, 
+        This document, the VISS version 4.0.0 SERVICES specification, 
         describes the service related parts of the interface. 
         The companion specifications [[CORE]] describes the messaging layer,
         [[TRANSPORT]] describes the deviations form the CORE specification that are used by some transport protocols,
@@ -158,7 +160,7 @@
       This specification describes the service related parts of the VISS interface.
       Services are typically realized as software components that are deployed as shown in the figure below.
       <figure id="fig-service-architecture">
-        <img src="images/VISSv3.2-service-architecture.jpg" alt="Service architecture">
+        <img src="images/VISSv4.0.0-service-architecture.jpg" alt="Service architecture">
         <figcaption> <span class="fig-title">Service architecture.</span></figcaption>
       </figure>
       The service is the logical end point of the client request,
@@ -177,7 +179,7 @@
     <section id="terminology">
       <h2>Terminology</h2>
       <p>
-      The acronym 'VISSv3.2' is used to refer to this document, the VISS version 3.2 specification.<br>
+      The acronym 'VISSv4.0.0' is used to refer to this document, the VISS version 4.0.0 specification.<br>
       The acronym 'HIM' is used to refer to the <a href="https://github.com/COVESA/hierarchical_information_model">'Hierarchical Information Model'</a>
       which is hosted by COVESA.<br>
       The acronym 'VSS' is used to refer to the <a href="https://github.com/COVESA/vehicle_signal_specification">'Vehicle Signal Specification'</a>
@@ -984,14 +986,14 @@
         <h2>JSON Schema</h2>
         <p>
         The primary payloads that are sent over any transport protocol SHALL conform with the JSON schema in this appendix,
-        unless otherwise specified in the VISSv3.2 [[TRANSPORT]] or VISSv3.2 [[PAYLOAD ENCODING]] specifications.<br>
+        unless otherwise specified in the VISSv4.0.0 [[TRANSPORT]] or VISSv4.0.0 [[PAYLOAD ENCODING]] specifications.<br>
         </p>
         <pre>
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://covesa.global/vissv3.2.service.bundled.schema.json",
-    "title": "VISSv3.2 Service",
-    "description": "VISS version 3.2 service bundled schema",
+    "$id": "https://covesa.global/vissv4.0.service.bundled.schema.json",
+    "title": "VISSv4.0.0 Service",
+    "description": "VISS version 4.0.0 service bundled schema",
     "type": "object",
     "properties": {
         "action": {
@@ -1008,7 +1010,7 @@
                     "const": "invoke"
                 }
             },
-            "$ref": "https://covesa.global/vissv3.2.service/invoke-message.schema.json"
+            "$ref": "https://covesa.global/vissv4.0.service/invoke-message.schema.json"
         },
         {
             "properties": {
@@ -1016,7 +1018,7 @@
                     "const": "monitor"
                 }
             },
-            "$ref": "https://covesa.global/vissv3.2.service/monitor-message.schema.json"
+            "$ref": "https://covesa.global/vissv4.0.service/monitor-message.schema.json"
         },
         {
             "properties": {
@@ -1024,7 +1026,7 @@
                     "const": "cancel"
                 }
             },
-            "$ref": "https://covesa.global/vissv3.2.service/cancel-message.schema.json"
+            "$ref": "https://covesa.global/vissv4.0.service/cancel-message.schema.json"
         },
         {
             "properties": {
@@ -1032,7 +1034,7 @@
                     "const": "discover"
                 }
             },
-            "$ref": "https://covesa.global/vissv3.2.service/discover-message.schema.json"
+            "$ref": "https://covesa.global/vissv4.0.service/discover-message.schema.json"
         },
         {
             "properties": {
@@ -1040,15 +1042,15 @@
                     "const": "monitoring"
                 }
             },
-            "$ref": "https://covesa.global/vissv3.2.service/monitoring-event.schema.json"
+            "$ref": "https://covesa.global/vissv4.0.service/monitoring-event.schema.json"
         }
     ],
     "$defs": {
-        "https://covesa.global/vissv3.2.service/invoke-message.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/invoke-message.schema.json",
+        "https://covesa.global/vissv4.0.service/invoke-message.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/invoke-message.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-invoke-message",
-            "description": "VISSv3.2 service invoke request and response messages",
+            "title": "VISSv4.0.service-invoke-message",
+            "description": "VISSv4.0.0 service invoke request and response messages",
             "type": "object",
             "oneOf": [
                 {
@@ -1059,10 +1061,10 @@
                         },
                         "input": {
                             "description": "The service input parameters",
-                            "$ref": "https://covesa.global/vissv3.2.service/input.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/input.schema.json"
                         },
                         "filter": {
-                            "$ref": "https://covesa.global/vissv3.2.service/filter.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/filter.schema.json"
                         },
                         "authorization": {
                             "description": "The access token",
@@ -1086,11 +1088,11 @@
                         },
                         "outdata": {
                             "description": "The service outdata parameters",
-                            "$ref": "https://covesa.global/vissv3.2.service/outdata.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/outdata.schema.json"
                         },
                         "status": {
                             "description": "The service execution status",
-                            "$ref": "https://covesa.global/vissv3.2.service/status.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/status.schema.json"
                         },
                         "requestId": {
                             "description": "The request id",
@@ -1114,7 +1116,7 @@
                 {
                     "properties": {
                         "error": {
-                            "$ref": "https://covesa.global/vissv3.2.service/error.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/error.schema.json"
                         },
                         "requestId": {
                             "description": "The request id",
@@ -1132,11 +1134,11 @@
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/monitor-message.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/monitor-message.schema.json",
+        "https://covesa.global/vissv4.0.service/monitor-message.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/monitor-message.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-monitor-message",
-            "description": "VISSv3.2.service monitor request, response and event messages",
+            "title": "VISSv4.0.service-monitor-message",
+            "description": "VISSv4.0.service monitor request, response and event messages",
             "type": "object",
             "oneOf": [
                 {
@@ -1146,7 +1148,7 @@
                             "type": "string"
                         },
                         "filter": {
-                            "$ref": "https://covesa.global/vissv3.2.service/filter.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/filter.schema.json"
                         },
                         "authorization": {
                             "description": "The access token",
@@ -1169,13 +1171,13 @@
                             "type": "string"
                         },
                         "indata": {
-                            "$ref": "https://covesa.global/vissv3.2.service/indata.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/indata.schema.json"
                         },
                         "outdata": {
-                            "$ref": "https://covesa.global/vissv3.2.service/outdata.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/outdata.schema.json"
                         },
                         "status": {
-                            "$ref": "https://covesa.global/vissv3.2.service/status.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/status.schema.json"
                         },
                         "authorization": {
                             "description": "The access token handle",
@@ -1203,7 +1205,7 @@
                 {
                     "properties": {
                         "error": {
-                            "$ref": "https://covesa.global/vissv3.2.service/error.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/error.schema.json"
                         },
                         "requestId": {
                             "description": "The request id",
@@ -1221,11 +1223,11 @@
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/cancel-message.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/cancel-message.schema.json",
+        "https://covesa.global/vissv4.0.service/cancel-message.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/cancel-message.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-cancel-message",
-            "description": "VISSv3.2.service cancel request and response messages",
+            "title": "VISSv4.0.service-cancel-message",
+            "description": "VISSv4.0.service cancel request and response messages",
             "type": "object",
             "oneOf": [
                 {
@@ -1246,10 +1248,10 @@
                 {
                     "properties": {
                         "outdata": {
-                            "$ref": "https://covesa.global/vissv3.2.service/outdata.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/outdata.schema.json"
                         },
                         "status": {
-                            "$ref": "https://covesa.global/vissv3.2.service/status.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/status.schema.json"
                         },
                         "serviceId": {
                             "description": "The Id of the canceled session",
@@ -1269,7 +1271,7 @@
                 {
                     "properties": {
                         "error": {
-                            "$ref": "https://covesa.global/vissv3.2.service/error.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/error.schema.json"
                         },
                         "serviceId": {
                             "description": "The service id.",
@@ -1287,11 +1289,11 @@
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/discover-message.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/discover-message.schema.json",
+        "https://covesa.global/vissv4.0.service/discover-message.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/discover-message.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-discover-message",
-            "description": "VISSv3.2.service discover request and response messages",
+            "title": "VISSv4.0.service-discover-message",
+            "description": "VISSv4.0.service discover request and response messages",
             "type": "object",
             "oneOf": [
                 {
@@ -1302,7 +1304,7 @@
                         },
                         "filter": {
                             "description": "A resource variant filter narrowing the addressed resource(s)",
-                            "$ref": "https://covesa.global/vissv3.2.service/discover-filter.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/discover-filter.schema.json"
                         },
                         "authorization": {
                             "description": "The access token",
@@ -1340,7 +1342,7 @@
                 {
                     "properties": {
                         "error": {
-                            "$ref": "https://covesa.global/vissv3.2.service/error.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/error.schema.json"
                         },
                         "requestId": {
                             "description": "The request id",
@@ -1358,11 +1360,11 @@
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/monitoring-event.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/monitoring-event.schema.json",
+        "https://covesa.global/vissv4.0.service/monitoring-event.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/monitoring-event.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-monitoring-event",
-            "description": "VISSv3.2.service monitoring event",
+            "title": "VISSv4.0.service-monitoring-event",
+            "description": "VISSv4.0.service monitoring event",
             "type": "object",
             "oneOf": [
                 {
@@ -1372,10 +1374,10 @@
                             "type": "string"
                         },
                         "outdata": {
-                            "$ref": "https://covesa.global/vissv3.2.service/outdata.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/outdata.schema.json"
                         },
                         "status": {
-                            "$ref": "https://covesa.global/vissv3.2.service/status.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/status.schema.json"
                         },
                         "serviceId": {
                             "description": "The id of the monitoring session",
@@ -1396,7 +1398,7 @@
                 {
                     "properties": {
                         "error": {
-                            "$ref": "https://covesa.global/vissv3.2.service/error.schema.json"
+                            "$ref": "https://covesa.global/vissv4.0.service/error.schema.json"
                         },
                         "serviceId": {
                             "description": "The service id",
@@ -1415,21 +1417,21 @@
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/filter.schema.json": {
+        "https://covesa.global/vissv4.0.service/filter.schema.json": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "https://covesa.global/vissv3.2.service/filter.schema.json",
-            "title": "vissv3.2.service-filter",
-            "description": "VISS version 3.2.service filter, either a single filter object, or an array of exactly two filter objects of which one must be the resource variant",
+            "$id": "https://covesa.global/vissv4.0.service/filter.schema.json",
+            "title": "vissv4.0.service-filter",
+            "description": "VISS version 4.0.service filter, either a single filter object, or an array of exactly two filter objects of which one must be the resource variant",
             "oneOf": [
                 {
-                    "$ref": "https://covesa.global/vissv3.2.service/single-filter.schema.json"
+                    "$ref": "https://covesa.global/vissv4.0.service/single-filter.schema.json"
                 },
                 {
                     "type": "array",
                     "minItems": 2,
                     "maxItems": 2,
                     "items": {
-                        "$ref": "https://covesa.global/vissv3.2.service/single-filter.schema.json"
+                        "$ref": "https://covesa.global/vissv4.0.service/single-filter.schema.json"
                     },
                     "contains": {
                         "properties": {
@@ -1441,11 +1443,11 @@
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/single-filter.schema.json": {
+        "https://covesa.global/vissv4.0.service/single-filter.schema.json": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "https://covesa.global/vissv3.2.service/single-filter.schema.json",
-            "title": "vissv3.2.service-single-filter",
-            "description": "VISS version 3.2.service filter, a single filter object of any supported variant",
+            "$id": "https://covesa.global/vissv4.0.service/single-filter.schema.json",
+            "title": "vissv4.0.service-single-filter",
+            "description": "VISS version 4.0.service filter, a single filter object of any supported variant",
             "type": "object",
             "properties": {
                 "variant": {
@@ -1516,11 +1518,11 @@
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/discover-filter.schema.json": {
+        "https://covesa.global/vissv4.0.service/discover-filter.schema.json": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "https://covesa.global/vissv3.2.service/discover-filter.schema.json",
-            "title": "vissv3.2.service-discover-filter",
-            "description": "VISS version 3.2.service discover filter, restricted to the resource variant",
+            "$id": "https://covesa.global/vissv4.0.service/discover-filter.schema.json",
+            "title": "vissv4.0.service-discover-filter",
+            "description": "VISS version 4.0.service discover filter, restricted to the resource variant",
             "type": "object",
             "properties": {
                 "variant": {
@@ -1539,15 +1541,15 @@
                 "parameter"
             ]
         },
-        "https://covesa.global/vissv3.2.service/indata.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/indata.schema.json",
+        "https://covesa.global/vissv4.0.service/indata.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/indata.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-indata-representation",
-            "description": "VISSv3.2.service indata representation",
+            "title": "VISSv4.0.service-indata-representation",
+            "description": "VISSv4.0.service indata representation",
             "type": "object",
             "properties": {
                 "input": {
-                    "$ref": "https://covesa.global/vissv3.2.service/input.schema.json"
+                    "$ref": "https://covesa.global/vissv4.0.service/input.schema.json"
                 },
                 "ts": {
                     "description": "The time stamp",
@@ -1556,44 +1558,44 @@
             },
             "additionalProperties": false
         },
-        "https://covesa.global/vissv3.2.service/input.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/input.schema.json",
+        "https://covesa.global/vissv4.0.service/input.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/input.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-input-representation",
-            "description": "VISSv3.2.service input representation",
+            "title": "VISSv4.0.service-input-representation",
+            "description": "VISSv4.0.service input representation",
             "type": "object",
             "patternProperties": {
                 ".*": {}
             },
             "additionalProperties": false
         },
-        "https://covesa.global/vissv3.2.service/outdata.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/outdata.schema.json",
+        "https://covesa.global/vissv4.0.service/outdata.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/outdata.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-outdata-representation",
-            "description": "VISSv3.2.service outdata representation, either a single-resource object, or an array of per-resource objects for services that manage multiple resources",
+            "title": "VISSv4.0.service-outdata-representation",
+            "description": "VISSv4.0.service outdata representation, either a single-resource object, or an array of per-resource objects for services that manage multiple resources",
             "oneOf": [
                 {
-                    "$ref": "https://covesa.global/vissv3.2.service/outdata-single.schema.json"
+                    "$ref": "https://covesa.global/vissv4.0.service/outdata-single.schema.json"
                 },
                 {
                     "type": "array",
                     "minItems": 1,
                     "items": {
-                        "$ref": "https://covesa.global/vissv3.2.service/outdata-resource.schema.json"
+                        "$ref": "https://covesa.global/vissv4.0.service/outdata-resource.schema.json"
                     }
                 }
             ]
         },
-        "https://covesa.global/vissv3.2.service/outdata-single.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/outdata-single.schema.json",
+        "https://covesa.global/vissv4.0.service/outdata-single.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/outdata-single.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-outdata-single-representation",
-            "description": "VISSv3.2.service outdata representation for a service that manages a single resource",
+            "title": "VISSv4.0.service-outdata-single-representation",
+            "description": "VISSv4.0.service outdata representation for a service that manages a single resource",
             "type": "object",
             "properties": {
                 "output": {
-                    "$ref": "https://covesa.global/vissv3.2.service/output.schema.json"
+                    "$ref": "https://covesa.global/vissv4.0.service/output.schema.json"
                 },
                 "ts": {
                     "description": "The time stamp",
@@ -1602,26 +1604,26 @@
             },
             "additionalProperties": false
         },
-        "https://covesa.global/vissv3.2.service/outdata-resource.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/outdata-resource.schema.json",
+        "https://covesa.global/vissv4.0.service/outdata-resource.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/outdata-resource.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-outdata-resource-representation",
-            "description": "VISSv3.2.service outdata array entry, keyed by the resolved (non-wildcard) resource path snippet",
+            "title": "VISSv4.0.service-outdata-resource-representation",
+            "description": "VISSv4.0.service outdata array entry, keyed by the resolved (non-wildcard) resource path snippet",
             "type": "object",
             "minProperties": 1,
             "maxProperties": 1,
             "patternProperties": {
                 ".*": {
-                    "$ref": "https://covesa.global/vissv3.2.service/outdata-single.schema.json"
+                    "$ref": "https://covesa.global/vissv4.0.service/outdata-single.schema.json"
                 }
             },
             "additionalProperties": false
         },
-        "https://covesa.global/vissv3.2.service/output.schema.json": {
-            "$id": "https://covesa.global/vissv3.2.service/output.schema.json",
+        "https://covesa.global/vissv4.0.service/output.schema.json": {
+            "$id": "https://covesa.global/vissv4.0.service/output.schema.json",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "VISSv3.2.service-output-representation",
-            "description": "VISSv3.2.service output representation",
+            "title": "VISSv4.0.service-output-representation",
+            "description": "VISSv4.0.service output representation",
             "type": "object",
             "patternProperties": {
                 ".*": {
@@ -1630,8 +1632,8 @@
             },
             "additionalProperties": false
         },
-            "https://covesa.global/vissv3.2.service/error.schema.json": {
-                "$id": "https://covesa.global/vissv3.2.service/error.schema.json",
+            "https://covesa.global/vissv4.0.service/error.schema.json": {
+                "$id": "https://covesa.global/vissv4.0.service/error.schema.json",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "title": "VISSv3-error",
                 "description": "VISSv3 error data",
@@ -1679,11 +1681,11 @@
                     "description"
                 ]
             },
-            "https://covesa.global/vissv3.2.service/status.schema.json": {
-                "$id": "https://covesa.global/vissv3.2.service/status.schema.json",
+            "https://covesa.global/vissv4.0.service/status.schema.json": {
+                "$id": "https://covesa.global/vissv4.0.service/status.schema.json",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "title": "VISSv3.2.service-status",
-                "description": "VISSv3.2.service execution status",
+                "title": "VISSv4.0.service-status",
+                "description": "VISSv4.0.service execution status",
                 "type": "string",
                 "enum": [
                     "ONGOING",

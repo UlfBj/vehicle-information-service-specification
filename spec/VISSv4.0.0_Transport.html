@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset='utf-8'>
-    <title>COVESA VISS version 3.3-Transport</title>
+    <title>COVESA VISS version 4.0.0-Transport</title>
     <script src='https://www.w3.org/Tools/respec/respec-w3c' class='remove' defer></script>
     <script class='remove'>
       var respecConfig = {
@@ -28,17 +28,22 @@
           companyURL: "https://etri.re.kr/eng/main/main.etri",
           w3cid: 34457
         }],
-        edDraftURI: "https://rawcdn.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Transport.html",
-        shortName: "viss3-transport",
+        edDraftURI: "https://rawcdn.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Transport.html",
+        shortName: "viss4.0.0-transport",
         localBiblio: {
           "PAYLOAD ENCODING": {
-            title: "COVESA VISS version 3.3-Payload Encoding",
-            href: "https://rawcdn.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_PayloadEncoding.html",
+            title: "COVESA VISS version 4.0.0-Payload Encoding",
+            href: "https://rawcdn.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_PayloadEncoding.html",
+            publisher: "Ulf Bjorkengren; Wonsuk Lee"
+          },
+          "SERVICES": {
+            title: "COVESA VISS version 4.0.0-Services",
+            href: "https://rawcdn.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html",
             publisher: "Ulf Bjorkengren; Wonsuk Lee"
           },
           "CORE": {
-            title: "COVESA VISS version 3.3-Core",
-            href: "https://rawcdn.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html",
+            title: "COVESA VISS version 4.0.0-Core",
+            href: "https://rawcdn.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html",
             publisher: "Ulf Bjorkengren; Wonsuk Lee"
           }
         }
@@ -139,13 +144,17 @@
         The <a href="https://github.com/COVESA/vehicle-information-service-specification/releases/tag/v3.2">fifth version</a>
         adds support for writing multiple signals in a single request message,
         and it also adds a separate request method for signal and forest discovery.<br>
-        This specification, the version 3.3, adds support for the
-        <a href= "https://covesa.github.io/hierarchical_information_model/#him-data-profile">HIM data profile</a>,
-        and it adds support for the multiple tree addressability Read and the multiple data Update over the HTTPS transport protocol.
+        The <a href="https://github.com/COVESA/vehicle-information-service-specification/releases/tag/v3.3">sixth version</a>
+        adds support for the <a href="https://covesa.github.io/hierarchical_information_model/#him-data-profile">HIM data profile</a>,
+        and for the multiple tree addressability Read and the multiple data Update over the HTTP transport protocol.<br>
+        This specification, the version 4.0.0, is not backwards compatible with earlier versions.
+        It adds support for vehicle services (the HIM service profile, described in the [[SERVICES]] document),
+        and it restructures the server capabilities tree so that it mirrors the feature lists that are used by the configuration profile templates,
+        see the Server Capabilities appendix in [[CORE]].
       </p>     
       <p>
-        This specification consists of three parts, [[CORE]], [[PAYLOAD ENCODING]], and TRANSPORT. This document, the VISS version 3.3 TRANSPORT specification,
-        describes the VISSv3.3 transport protocols, and how the message layer is mapped to each transport.
+        This specification consists of four parts, [[CORE]], [[PAYLOAD ENCODING]], [[SERVICES]], and TRANSPORT. This document, the VISS version 4.0.0 TRANSPORT specification,
+        describes the VISSv4.0.0 transport protocols, and how the message layer is mapped to each transport.
         The companion specification [[CORE]] describes the messaging layer, and [[PAYLOAD ENCODING]] describes payload encodings to/from the primary JSON payload format.
       </p>
     </section>
@@ -155,7 +164,7 @@
       <p>This specification provides examples of how the message payloads defined in [[CORE]] are used together with different transport protocols.
       The WebSocket protocol([[RFC6455]]) is used to give an example of how the JSON primary payload format is directly used.
       This is followed by examples of other transport protocols that introduce exceptions or transformations to the primary payload format.<br>
-      The Vehicle Information Service Specification, version 3.3, allows the use of any transport protocol that can carry the unaltered primary payload format.
+      The Vehicle Information Service Specification, version 4.0.0, allows the use of any transport protocol that can carry the unaltered primary payload format.
       If a transport protocol requires modifications or transformations, those MUST be specified either in this document or in the [[PAYLOAD ENCODING]] document.
       The transport protocols that define such deviations in this document are listed below.
         <table id="errorDefs" class="parameters">
@@ -185,7 +194,7 @@
     <section id="terminology">
       <h2>Terminology</h2>
       <p>
-      The acronym 'VISSv3.3' refers to this document, the VISS version 3.3 specification.
+      The acronym 'VISSv4.0.0' refers to this document, the VISS version 4.0.0 specification.
       The acronym 'HIM' is used to refer to the <a href="https://github.com/COVESA/hierarchical_information_model">'Hierarchical Information Model version 1.0 Vehicle data profile'</a>
       which is hosted by COVESA.
       The acronym 'VSS' refer to the <a href="https://github.com/COVESA/vehicle_signal_specification">'Vehicle Signal Specification'</a>
@@ -427,7 +436,7 @@
         <h2>Transport Payload</h2>
         <p>
           The payload SHALL be formatted in JSON.
-          Refer to the <a href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#json-schema">section A. JSON Schema</a> of appendix in the [[CORE]] specification for details on the primary payload format.
+          Refer to the <a href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#json-schema">section A. JSON Schema</a> of appendix in the [[CORE]] specification for details on the primary payload format.
         </p>
       </section>
 
@@ -446,7 +455,7 @@
     <section id="transport-protocols">
       <h2>Transport Protocols</h2>
       <p>
-      The VISSv3.3 specification lists the transport protocols HTTP, WebSocket, gRPC, UDS, and MQTT as supported.
+      The VISSv4.0.0 specification lists the transport protocols HTTP, WebSocket, gRPC, UDS, and MQTT as supported.
       However, this is not necessarily a final list as it says that any protocol that transport the primary payloads of this specification,
       or an encoded version of the primary payloads, can be included on this list.<br>
       The specification does not mandate the use of a specific transport protocol,
@@ -674,7 +683,7 @@
           <section id="wss-search-read">
             <h2>Search Read</h2>
             <p>The client MAY issue a search read request to retrieve multiple signal values in one request message.
-               This is realized by adding a "filter" object following the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#paths-filter-operation">section 7.1 Paths Filter Operation</a> described in the [[CORE]] specification.
+               This is realized by adding a "filter" object following the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#paths-filter-operation">section 7.1 Paths Filter Operation</a> described in the [[CORE]] specification.
             </p>
             <p>
               <b>Example:</b><br>
@@ -706,7 +715,7 @@
           <section id="wss-history-read">
             <h2>History Read</h2>
             <p>A client MAY issue a history read request to retrieve previously recorded data points.
-               This is realized by adding a "filter" object following the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#history-filter-operation">section 7.2 History Filter Operation</a> described in the [[CORE]] specification.
+               This is realized by adding a "filter" object following the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#history-filter-operation">section 7.2 History Filter Operation</a> described in the [[CORE]] specification.
             </p>
             <p>
               <b>Example:</b><br>
@@ -735,7 +744,7 @@
             <h2>Signal Discovery Read</h2>
             <p>
               To retrieve metadata about the tree, the client MAY issue a signal discovery read request.
-              This is realized by adding a "filter" object following the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#metadata-request">section 7.7 Metadata Filter Operation</a> described in the [[CORE]] specification.
+              This is realized by adding a "filter" object following the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#metadata-request">section 7.7 Metadata Filter Operation</a> described in the [[CORE]] specification.
               The response includes metadata for all nodes in the subtree rooted at the node specified by the path, 
               limited to the number of generations set by the "parameter" value.
             </p>
@@ -1039,7 +1048,7 @@
             The client MAY send a <a href="#dfn-subscriberequest" class="internalDFN" data-link-type="dfn">subscribeRequest</a> message
             to request a subscription to one or more signals,
             thereby requesting the server to repeatedly return subscription event messages based on
-	          the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#filter-request">section 7. Filter Request</a> described in the [[CORE]] specification.
+	          the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#filter-request">section 7. Filter Request</a> described in the [[CORE]] specification.
             To reduce processing load, the server MAY limit the number of
             <a href="#dfn-subscriptionevent" class="internalDFN" data-link-type="dfn">subcriptionEvent</a> messages sent.<br>
             If the server can fulfill the request, it SHALL return a
@@ -1220,7 +1229,7 @@
             <p>
             Curve logging data compression by eliminating data points that are within a set error margin is activated via a subscription request.
             Event messages will be issued when the buffer becomes full, after insignificant data points have been eliminated,
-            refer to the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#curvelog-filter-operation">section 7.6 Curve logging Filter Operation</a> in the [[CORE]] specification.
+            refer to the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#curvelog-filter-operation">section 7.6 Curve logging Filter Operation</a> in the [[CORE]] specification.
             </p>
             <p>
               <b>Example:</b><br>
@@ -1261,7 +1270,7 @@
             <p>
               Subscription to a range of values, 
               that can have either a single boundary, or multipe boundaries as in the example below.
-              For a more information how to use range of values, refer to the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#range-filter-operation">section 7.4 Range Filter Operation</a> in the [[CORE]] specification.
+              For a more information how to use range of values, refer to the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#range-filter-operation">section 7.4 Range Filter Operation</a> in the [[CORE]] specification.
             </p>
             <p>
               <b>Example:</b><br>
@@ -1300,7 +1309,7 @@
             <h2>Change Subscribe</h2>
             <p>
             Subscription to when a signal has changed between two sequential captures.
-            For a more information how to use change of values, refer to the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#change-filter-operation">section 7.5 Change Filter Operation</a> in the [[CORE]] specification.
+            For a more information how to use change of values, refer to the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#change-filter-operation">section 7.5 Change Filter Operation</a> in the [[CORE]] specification.
             </p>
             <p>
               <b>Example:</b><br>
@@ -1648,7 +1657,7 @@
           <section id="https-search-read">
             <h2>Search Read</h2>
             <p>
-              The search read request uses the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#paths-filter-operation">section 7.1 Paths Filter Operation</a> 
+              The search read request uses the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#paths-filter-operation">section 7.1 Paths Filter Operation</a> 
               described in the [[CORE]] specification to define one or more path expressions, relative to the path in the GET URL.<br>
               <b>Example:</b>
               Request:
@@ -1687,7 +1696,7 @@
           <section id="https-history-read">
             <h2>History Read</h2>
             <p>
-              The history read request uses the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#history-filter-operation">section 7.2 History Filter Operation</a> 
+              The history read request uses the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#history-filter-operation">section 7.2 History Filter Operation</a> 
               described in the [[CORE]] specification to read recorded values
               for a specific past duration.<br>
               <b>Example:</b>
@@ -1769,7 +1778,7 @@
           <section id="https-service-discovery-read">
             <h2>Signal Discovery Read</h2>
             <p>
-              The signal discovery request uses the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#metadata-request">section 7.7 Metadata Filter Operation</a> 
+              The signal discovery request uses the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#metadata-request">section 7.7 Metadata Filter Operation</a> 
               described in the [[CORE]] specification to retrieve metadata from a specified subtree in the tree.
               A successful response will contain the requested metadata from all nodes of the subtree defined by 
               the subtree root node addressed by the path. 
@@ -1928,7 +1937,7 @@
       <section id="application-level-protocol">
         <h2>Application Level Protocol</h2>
         <p>
-          For MQTT to support the full VISSv3 interface, as decribed in the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#interface">section 5. Interface</a> of the [[CORE]] specification,
+          For MQTT to support the full VISSv3 interface, as decribed in the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#interface">section 5. Interface</a> of the [[CORE]] specification,
           an application-level protocol that runs on top of MQTT is required.
           This protocol is described below and illustrated in the accompanying sequence diagram.
           To emulate the client-server pattern that is described in the [[CORE]] specification, 
@@ -2086,7 +2095,7 @@
     <tr>
       <td> <dfn data-dfn-type="dfn" id="dfn-filter">filter</dfn> </td>
       <td> string </td>
-      <td>A query string defining a filter to optimize subscriptions. Refer to the <a data-link-type="dfn" href="https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html#filter-request">section 7. Filter Request</a> of the [[CORE]] specification.</td>
+      <td>A query string defining a filter to optimize subscriptions. Refer to the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#filter-request">section 7. Filter Request</a> of the [[CORE]] specification.</td>
     </tr>
     <tr>
       <td><dfn data-dfn-type="dfn" id="dfn-data-compression">dc</dfn> </td>

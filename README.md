@@ -25,27 +25,31 @@ Vehicle Information Service Specification (VISS) is an API that was initially de
 
 The access scope of the API was extended in version 3.1 to support vehicle data trees defined for also other types of vehicles such as trucks, trailers, etc.
 
+Version 4.0.0 extends the scope to also include access to vehicle services, and restructures the server capabilities tree so that it mirrors the feature lists in [specConfigurations](./specConfigurations/README.md). The server capabilities tree change is not backwards compatible.
+
 The VISS specification consists of the following documents:
 * Core
 * Transport
 * Payload Encoding
+* Services
 
 The specification is supplemented with the following documents:
 * Implementation Guidelines
 
 To see the most recent HTML rendered version of the specifications from this repository can be found at the following:
 
-- [COVESA VISS version 3.3 - Core](https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Core.html)
-- [COVESA VISS version 3.3-Transport](https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_Transport.html)
-- [COVESA VISS version 3.3-Payload Encoding](https://raw.githack.com/COVESA/vehicle-information-service-specification/v3.3/spec/VISSv3.3_PayloadEncoding.html)
+- [COVESA VISS version 4.0.0 - Core](https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html)
+- [COVESA VISS version 4.0.0-Transport](https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Transport.html)
+- [COVESA VISS version 4.0.0-Payload Encoding](https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_PayloadEncoding.html)
+- [COVESA VISS version 4.0.0-Services](https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html)
 - [COVESA VISS-Implementation Guidelines](https://raw.githack.com/COVESA/vehicle-information-service-specification/main/spec/supplement/VISS_ImplementationGuidelines.html)
 
 The [VISS explainer](./VISS-explainer.md) gives some background and rationale to this interface.
 
-## Latest version
+## Latest released version
 [VISS version 3.3](https://github.com/COVESA/vehicle-information-service-specification/releases/tag/v3.3)
 
-## Previous versions
+## Previous released versions
 [VISS version 3.2](https://github.com/COVESA/vehicle-information-service-specification/releases/tag/v3.2)
 
 [VISS version 3.1](https://github.com/COVESA/vehicle-information-service-specification/releases/tag/v3.1)
