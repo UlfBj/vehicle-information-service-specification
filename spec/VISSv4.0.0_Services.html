@@ -627,6 +627,22 @@
         </section>
       </section>
 
+      <section id="service-capabilities">
+        <h2>Service Capabilities</h2>
+        <p>
+        A server that supports services shall list the value "service" in the Server.Support.Profile node of the
+        <a href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#server-capabilities">server capabilities tree</a>, see [[CORE]].
+        The service methods that the server supports shall be listed in the Server.Support.Service.Method node, using the values
+        invoke, monitor, cancel, and discover.
+        The service filter variants that the server supports shall be listed in the Server.Support.Service.Filter node, using the values
+        timebased, status, all, none, and resource.
+        A supported combination of the resource variant and another variant, see <a href="#multiple-filters">Multiple Filters</a>,
+        shall be listed as the two variant names with a plus sign (+) as delimiter, with resource first, e. g. "resource+timebased".<br>
+        The transport protocols over which service requests are accepted shall be listed in the Server.Config.Service.Protocol node,
+        see the <a href="#model-limitations">Limitations</a> for the restriction that applies to HTTP.
+        </p>
+      </section>
+
       <section id="service-examples">
         <h2>Service examples</h2>
         <p>

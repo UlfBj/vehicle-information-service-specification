@@ -477,7 +477,7 @@
               <h2>Websocket Realization</h2>
               <p>
               If a server supports protobuf payload encoding over the Websocket protocol, it SHALL be shown in the server capabilities data
-              how the client configures this. Two mechanisms are defined:
+              (the Server.Config.Protocol.Ws.Protobuf branch) how the client configures this. Two mechanisms are defined:
             <ul>
               <li>Separate port number. The recommended port number is 6444.</li>
               <li>A sub-protocol MUST be specified when connecting to the server, The recommended sub-protocol name is "VISS-protoenc".</li>
@@ -489,6 +489,7 @@
               <h2>MQTT Realization</h2>
               <p>
               If a server supports protobuf payload encoding over the MQTT protocol, it SHALL be shown in the server capabilities data
+              (the Server.Config.Protocol.Mqtt.Protobuf.Topic node)
               which topic name that the server uses to listen for clients that want to issue requests with protobuf encoded payloads.
               The recommended topic name is the topic name used for the unencoded payload channel appended with the string "/protobuf".
               </p>

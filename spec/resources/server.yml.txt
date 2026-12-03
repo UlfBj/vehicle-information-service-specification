@@ -1,6 +1,14 @@
 #
 # The server capabilities declaration.
 #
+# The Support branch mirrors the feature lists in the VISS configuration profile
+# templates (specConfigurations/templates), one list per template section and in the
+# same order. The list values are the feature identifiers defined in the Core appendix
+# "Server Capabilities", section "Server Feature Naming".
+# The Config branch is organized by the same feature areas. The transport protocol
+# identifiers are used as node names with the first letter in upper case
+# (ws -> Ws, http -> Http, mqtt -> Mqtt, grpc -> Grpc, uds -> Uds).
+#
 Server:
   type: branch
   description: Root for the server capabilities.
@@ -8,53 +16,104 @@ Server:
 Server.Support:
   type: branch
   description: Top branch declaring the server supported features.
-  
-Server.Support.Profile:
-  type: attribute
-  datatype: string[]
-  description: List of supported profiles.
 
-Server.Support.Protocol:
+Server.Support.Method:
   type: attribute
   datatype: string[]
-  description: List of supported transport protocols.
-
-Server.Support.Security:
-  type: attribute
-  datatype: string[]
-  description: List of supported security related features.
+  description: List of supported optional methods (template section Methods).
 
 Server.Support.Filter:
   type: attribute
   datatype: string[]
-  description: List of supported filter features.
+  description: List of supported filter features (template section Filters).
+
+Server.Support.Protocol:
+  type: attribute
+  datatype: string[]
+  description: List of supported transport protocols (template section Transport protocols).
 
 Server.Support.Encoding:
   type: attribute
   datatype: string[]
-  description: List of supported payload encoding features.
+  description: List of supported payload encoding features (template section Payload encoding).
+
+Server.Support.Security:
+  type: attribute
+  datatype: string[]
+  description: List of supported security related features (template section Security and access control).
 
 Server.Support.Filetransfer:
   type: attribute
   datatype: string[]
-  description: List of supported file transfer features.
+  description: List of supported file transfer features (template section File transfer).
 
 Server.Support.DataCompression:
   type: attribute
   datatype: string[]
-  description: List of supported data compression features.
+  description: List of supported data compression features (template section Data compression).
+
+Server.Support.Profile:
+  type: attribute
+  datatype: string[]
+  description: List of supported profiles (template section Profiles).
+
+Server.Support.Service:
+  type: branch
+  description: Top branch declaring the supported features of the Service profile (template section Services).
+
+Server.Support.Service.Method:
+  type: attribute
+  datatype: string[]
+  description: List of supported service methods.
+
+Server.Support.Service.Filter:
+  type: attribute
+  datatype: string[]
+  description: List of supported service filter variants, and variant combinations.
+
+Server.Support.Behavior:
+  type: attribute
+  datatype: string[]
+  description: List of supported optional behaviors (template section Other optional behaviors).
 
 Server.Config:
   type: branch
   description: Top branch declaring the configuration of server supported features.
-  
+
 Server.Config.Protocol:
   type: branch
   description: Top branch declaring the configuration of server supported protocols.
-  
+
+Server.Config.Protocol.Ws:
+  type: branch
+  description: Top branch for the server supported WebSocket protocol (ws).
+
+Server.Config.Protocol.Ws.Primary:
+  type: branch
+  description: WebSocket configuration for the primary payload format.
+
+Server.Config.Protocol.Ws.Primary.PortNum:
+  type: attribute
+  datatype: uint32
+  description: WebSocket protocol port number for the primary payload format.
+
+Server.Config.Protocol.Ws.Protobuf:
+  type: branch
+  description: WebSocket configuration for the protobuf encoded payload format.
+
+Server.Config.Protocol.Ws.Protobuf.PortNum:
+  type: attribute
+  datatype: uint32
+  description: WebSocket protocol port number for the protobuf encoded payload format. Omitted if a sub-protocol is used instead.
+
+Server.Config.Protocol.Ws.Protobuf.SubProtocol:
+  type: attribute
+  datatype: string
+  description: WebSocket sub-protocol name for the protobuf encoded payload format. Omitted if a separate port number is used instead.
+
 Server.Config.Protocol.Http:
   type: branch
-  description: Top branch for the server supported HTTP protocol.
+  description: Top branch for the server supported HTTP protocol (http).
 
 Server.Config.Protocol.Http.Primary:
   type: branch
@@ -65,31 +124,9 @@ Server.Config.Protocol.Http.Primary.PortNum:
   datatype: uint32
   description: HTTP port number for the primary payload format.
 
-Server.Config.Protocol.Websocket:
-  type: branch
-  description: Top branch for the server supported Websocket protocol.
-
-Server.Config.Protocol.Websocket.Primary:
-  type: branch
-  description: Websocket configuration for the primary payload format.
-
-Server.Config.Protocol.Websocket.Primary.PortNum:
-  type: attribute
-  datatype: uint32
-  description: Websocket protocol port number for the primary payload format.
-
-Server.Config.Protocol.Websocket.Protobuf:
-  type: branch
-  description: Websocket configuration for the protobuf encoded payload format.
-
-Server.Config.Protocol.Websocket.Protobuf.PortNum:
-  type: attribute
-  datatype: uint32
-  description: Websocket protocol port number for the protobuf encoded payload format.
-
 Server.Config.Protocol.Mqtt:
   type: branch
-  description: Top branch for the server supported MQTT protocol.
+  description: Top branch for the server supported MQTT protocol (mqtt).
 
 Server.Config.Protocol.Mqtt.PortNum:
   type: attribute
@@ -114,14 +151,9 @@ Server.Config.Protocol.Mqtt.Protobuf.Topic:
   datatype: string
   description: MQTT topic name for the protobuf encoded payload format.
 
-Server.Config.Protocol.Mqtt.Protobuf.DataCompression:
-  type: attribute
-  datatype: string[]
-  description: List of supported data compression variants.
-
 Server.Config.Protocol.Grpc:
   type: branch
-  description: Top branch for the server supported gRPC protocol.
+  description: Top branch for the server supported gRPC protocol (grpc).
 
 Server.Config.Protocol.Grpc.Protobuf:
   type: branch
@@ -132,18 +164,18 @@ Server.Config.Protocol.Grpc.Protobuf.PortNum:
   datatype: uint32
   description: gRPC port number for the protobuf encoded payload format.
 
-Server.Config.Protocol.UDS:
+Server.Config.Protocol.Uds:
   type: branch
-  description: Top branch for the server supported Unix Domain Socket protocol.
+  description: Top branch for the server supported Unix Domain Socket protocol (uds).
 
-Server.Config.Protocol.UDS.Socket:
+Server.Config.Protocol.Uds.Socket:
   type: attribute
   datatype: string
-  description: UDS socket file path.
+  description: UDS socket file path, including the file name.
 
 Server.Config.AccessControl:
   type: branch
-  description: Access control configuration.
+  description: Access control configuration, relevant if accesscontrol is listed in Server.Support.Security.
 
 Server.Config.AccessControl.AgtsUrl:
   type: attribute
@@ -157,15 +189,98 @@ Server.Config.AccessControl.AtsPortNum:
 
 Server.Config.AccessControl.Flow:
   type: attribute
-  datatype: string
-  description: Supported access control flows.
+  datatype: string[]
+  description: List of supported access control flows (template section Security and access control).
 
 Server.Config.Consent:
   type: branch
-  description: Consent configuration.
+  description: Consent configuration, relevant if consent is listed in Server.Support.Security.
 
 Server.Config.Consent.Ecf:
   type: attribute
   datatype: string
   description: External Consent Framework description.
 
+Server.Config.Filetransfer:
+  type: branch
+  description: Top branch for the file transfer data channel configuration, relevant if Server.Support.Filetransfer is not empty.
+
+Server.Config.Filetransfer.Ws:
+  type: branch
+  description: File transfer data channel configuration for the WebSocket protocol.
+
+Server.Config.Filetransfer.Ws.Mode:
+  type: attribute
+  datatype: string[]
+  description: List of file transfer features supported over WebSocket, values from Server.Support.Filetransfer.
+
+Server.Config.Filetransfer.Ws.PortNum:
+  type: attribute
+  datatype: uint32
+  description: WebSocket port number for the file transfer data channel.
+
+Server.Config.Filetransfer.Http:
+  type: branch
+  description: File transfer data channel configuration for the HTTP protocol.
+
+Server.Config.Filetransfer.Http.Mode:
+  type: attribute
+  datatype: string[]
+  description: List of file transfer features supported over HTTP, values from Server.Support.Filetransfer.
+
+Server.Config.Filetransfer.Http.PortNum:
+  type: attribute
+  datatype: uint32
+  description: HTTP port number for the file transfer data channel.
+
+Server.Config.Filetransfer.Mqtt:
+  type: branch
+  description: File transfer data channel configuration for the MQTT protocol.
+
+Server.Config.Filetransfer.Mqtt.Mode:
+  type: attribute
+  datatype: string[]
+  description: List of file transfer features supported over MQTT, values from Server.Support.Filetransfer.
+
+Server.Config.Filetransfer.Mqtt.Topic:
+  type: attribute
+  datatype: string
+  description: MQTT topic name for the file transfer data channel.
+
+Server.Config.DataCompression:
+  type: branch
+  description: Top branch for the data compression configuration, relevant if Server.Support.DataCompression is not empty.
+
+Server.Config.DataCompression.Ws:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over WebSocket, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Http:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over HTTP, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Mqtt:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over MQTT, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Grpc:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over gRPC, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Uds:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over UDS, values from Server.Support.DataCompression.
+
+Server.Config.Service:
+  type: branch
+  description: Top branch for the service configuration, relevant if service is listed in Server.Support.Profile.
+
+Server.Config.Service.Protocol:
+  type: attribute
+  datatype: string[]
+  description: List of the transport protocols over which service requests are accepted, values from Server.Support.Protocol.
