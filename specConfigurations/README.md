@@ -11,7 +11,8 @@ change message formats or alter the semantics of the base specification. A serve
 configuration profile therefore also conforms to the VISS version it is based on.
 
 > **Terminology.** From VISS 3.3 the base specification also uses the word *profile* for the HIM information
-> profiles (VehicleData profile and Data profile). These are unrelated to configuration profiles.
+> profiles (VehicleData profile and Data profile, and from VISS 4.0.0 the Service profile).
+> These are unrelated to configuration profiles.
 
 ## Folder structure
 
@@ -23,6 +24,7 @@ specConfigurations/
     VISSv3.1-Configuration-Profile-Template.md
     VISSv3.2-Configuration-Profile-Template.md
     VISSv3.3-Configuration-Profile-Template.md
+    VISSv4.0.0-Configuration-Profile-Template.md
   <completed configuration profiles>
 ```
 
@@ -40,6 +42,7 @@ Completed configuration profiles are stored directly in this folder. The blank t
    | v3.1 | HIM vehicle data profile rule set, forests of trees, forest inquiry, Unix Domain Sockets, Update `timestamp`. |
    | v3.2 | Multiple tree Read, multiple data Update, Signal Discovery and Forest Discovery methods. |
    | v3.3 | HIM Data profile support, `Server.Support.Profile` in the Server tree, multiple tree Read and multiple data Update over HTTP. |
+| v4.0.0 | Draft. Service profile with the invoke, monitor, cancel and discover methods. The Server tree is restructured and is not backwards compatible. `Server.Support` mirrors the feature lists of the template, so every section 4 identifier is a Server tree value. New identifiers for methods, `metadata_forest` and optional behaviors. |
 
 2. **Copy the template** to this folder and rename it (see the naming convention below).
 3. **Fill in the document.** Replace every `{{PLACEHOLDER}}`, select R (required), O (optional), X (excluded)
@@ -50,6 +53,10 @@ Completed configuration profiles are stored directly in this folder. The blank t
    each part is incremented.
 5. **Check the result** against the Server tree of an implementation. The feature identifiers in section 4 of
    the templates are the same as the `Server.Support.*` values defined by the base specification.
+   From VISS 4.0.0 this is a one-to-one mapping: each section 4 table has a heading that names the Server tree
+   node it corresponds to (for example `Server.Support.Filter`), and every identifier in the table is a value of
+   that node. Earlier versions only define identifiers for some of the areas, and the templates for them mark
+   the remaining features "none defined".
 
 ## Naming convention
 
@@ -73,6 +80,9 @@ version of the configuration profile.
 - The `VISSv3.3` template was written against the `v3.3` branch (identical to the `v3.3rc0` tag) and updated
   for the HTTP multiple tree Read and multiple data Update added in `v3.3rc1`. Check it against the final
   v3.3 release.
+- The `VISSv4.0.0` template is written against the `v4.0.0` branch of the draft and must be re-checked against the
+  final 4.0.0 release. When the Server tree in the Core appendix "Server Capabilities" changes, change the template
+  tables, the YAML in the template's Appendix B, and `spec/resources/server.yml.txt` together.
 - When a new VISS minor or major version is released, create a new template for it by comparing the
   Core, Transport and Payload Encoding documents with the previous version, and add its row to the table above.
 - Fixes that apply to all versions must be applied to every template.
