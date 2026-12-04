@@ -117,26 +117,6 @@
                 },
                 {
                     "properties": {
-                        "metadata": {
-                            "type": "object",
-                            "description": "The metadata"
-                        },
-                        "ts": {
-                            "description": "The time stamp",
-                            "type": "string"
-                        },
-                        "requestId": {
-                            "description": "The request id",
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "metadata",
-                        "ts"
-                    ]
-                },
-                {
-                    "properties": {
                         "error": {
                             "$ref": "https://covesa.global/vissv4.0/error.schema.json"
                         },
@@ -701,39 +681,6 @@
                     },
                     "required": [
                         "parameter"
-                    ]
-                },
-                {
-                    "oneOf": [
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        },
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        }
                     ]
                 }
             ]

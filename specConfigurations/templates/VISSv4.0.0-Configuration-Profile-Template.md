@@ -148,8 +148,8 @@ The methods of the Service profile are in section 4.10.
 | `subscribe`          | Subscribe                       | Optional    | {{R/O/X}} | Not supported over HTTP. {{}} |
 | `unsubscribe`        | Unsubscribe                     | Optional    | {{R/O/X}} | Must follow Subscribe. |
 | `subscription`       | Subscription (event messages)   | Optional    | {{R/O/X}} | Must follow Subscribe. |
-| `signal_discovery`   | Signal Discovery                | Optional    | {{R/O/X}} | Separate request method (alternative to the `metadata` filter). |
-| `forest_discovery`   | Forest Discovery                | Optional    | {{R/O/X}} | Separate request method (alternative to forest discovery with the `metadata` filter). |
+| `signal_discovery`   | Signal Discovery                | Optional    | {{R/O/X}} | Retrieves metadata about signals. Supported over HTTP (POST to the path with `depth` in the body). {{}} |
+| `forest_discovery`   | Forest Discovery                | Optional    | {{R/O/X}} | Retrieves metadata about the set of trees. Supported over HTTP (POST to `/HIM` with `depth` in the body). {{}} |
 
 > The Core text states that Read and Update MUST be supported and that each has two variants. It does not
 > explicitly state whether both variants are mandatory, and does not list the discovery methods as mandatory
@@ -166,8 +166,6 @@ The methods of the Service profile are in section 4.10.
 | `range`     | Range-based event trigger                   | Optional | {{R/O/X}} | {{single/multi boundary}} |
 | `change`    | Change-based event trigger                  | Optional | {{R/O/X}} | {{allowed logic-ops}} |
 | `curvelog`  | Curve-logging-based event trigger           | Optional | {{R/O/X}} | {{}} |
-| `metadata`  | Metadata access via filter                  | Optional | {{R/O/X}} | Also used for forest discovery (see below). Expected to be deprecated in a coming major version of the base specification (the Signal Discovery and Forest Discovery methods in 4.2 are the alternative). |
-| `metadata_forest` | Forest discovery with the filter (a `metadata` request with a path starting with the root node name "HIM") | Optional (part of `metadata`) | {{R/O/X}} | Depends on `metadata`. Same information as the Forest Discovery method in 4.2. |
 
 Filters can be used in Read and Subscribe requests. Subscribe is not supported by the HTTP transport.
 The event trigger filters (`timebased`, `range`, `change`, `curvelog`) are used with Subscribe.
@@ -448,14 +446,12 @@ configuration_profile:
       signal_discovery:   {{R|O|X}}
       forest_discovery:   {{R|O|X}}
     filter:                       # Server.Support.Filter (4.3)
-      paths:           {{R|O|X}}
-      history:         {{R|O|X}}
-      timebased:       {{R|O|X}}
-      range:           {{R|O|X}}
-      change:          {{R|O|X}}
-      curvelog:        {{R|O|X}}
-      metadata:        {{R|O|X}}
-      metadata_forest: {{R|O|X}}
+      paths:     {{R|O|X}}
+      history:   {{R|O|X}}
+      timebased: {{R|O|X}}
+      range:     {{R|O|X}}
+      change:    {{R|O|X}}
+      curvelog:  {{R|O|X}}
     protocol:                     # Server.Support.Protocol (4.4)
       ws:   {{R|O|X}}
       http: {{R|O|X}}

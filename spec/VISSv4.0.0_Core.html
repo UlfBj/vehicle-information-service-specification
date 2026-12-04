@@ -205,7 +205,8 @@
          This specification, the version 4.0.0, is not backwards compatible with earlier versions.
          It adds support for vehicle services (the HIM service profile, described in the [[SERVICES]] document),
          and it restructures the server capabilities tree so that it mirrors the feature lists that are used by the configuration profile templates,
-         see the <a href="#server-capabilities">Server Capabilities</a>  appendix.
+         see the <a href="#server-capabilities">Server Capabilities</a> appendix.
+         The metadata filter variant is removed, as the signal discovery and forest discovery methods provide the same functionality.
       </p>
       <p>
          There are four parts to this specification, CORE, [[TRANSPORT]],
@@ -1027,9 +1028,7 @@ delimiter    = "." / "/"
                information about the resources that the server manages, i. e. to "discover" the resources.<br>
                Resources can be of two conceptually different types - vehicle signals or "signal domains".
                In the former case the response contains metadata about vehicle signals, while in the latter case it contains metadata about
-               the set of trees that the server manages.<br>
-               In addition to the two discovery methods described below it is also possible to retrieve this metadata by using
-               the <a href="#metadata-request">metadata</a> filter in a Read request. This alternative is likely to be deprecated in a coming major version update.
+               the set of trees that the server manages.
             </p>
 
          <section id="signal-discovery">
@@ -1083,7 +1082,8 @@ delimiter    = "." / "/"
                <li>
                   <a>path</a> The path to the node that will act as root for the sub-tree
                   from which metadata will be returned.
-                  This node must be a branch node type.
+                  The path must start with the root node name "HIM", which may be appended with one dot
+                  delimited segment name to address a specific tree in the forest.
                </li>
                <li>
                   depth The number of descendant generations that metadata will maximally be returned from.
@@ -1099,6 +1099,16 @@ delimiter    = "." / "/"
                   <a>timestamp</a> The server execution time of the request.
                </li>
             </ul>
+            The response contains all the addressed metadata in the HIM configuration file except for the "local" property
+            which holds the path to the tree in the local file system.<br>
+            The forest discovery request is the only request type that is allowed on the HIM configuration file data,
+            all others will get an error response.<br>
+            A server that does not utilize a HIM file for representing the set of trees it manages,
+            if it e. g. manages a predefined, static set of trees,
+            MUST be able to respond to the request e. g. by having a predefined, static response
+            describing the trees it manages.
+            The response shall have the same content as if it was created
+            from a HIM configuration file describing the forest.
          </section>
          </section>
       </section>
@@ -1329,15 +1339,6 @@ delimiter    = "." / "/"
                      <li>
                         Captured data from a time period from current time and
                         backwards in time.
-                     </li>
-                  </ul>
-               </li>
-               <li>
-                  <u>metadata</u>:
-                  <ul>
-                     <li>
-                        The response contains the metadata of the addressed
-                        sub-tree.
                      </li>
                   </ul>
                </li>
@@ -1594,61 +1595,6 @@ delimiter    = "." / "/"
             >
             in [[TRANSPORT]] specification.
          </p>
-      </section>
-
-      <section id="metadata-request">
-         <h2>Metadata Filter Operation</h2>
-         <p>
-            A metadata request allows a client to do a so called "signal
-            discovery", i. e. to retrieve metadata associated with tree node(s),
-            rather than the actual signal data.<br>
-            The metadata is retrieved from the tree that is deployed in the
-            vehicle. This request variant is sometimes referred to as a signal
-            discovery request.<br>
-            The path in the request MAY point to either a leaf node or a branch
-            node. The "parameter" value in the filter expression sets the number
-            of descendant generations that metadata will maximally be returned
-            from. If it is set to zero then there is no limit set and the entire
-            sub-tree that has the addressed node as root will be returned. If it
-            is set to two then the metadata from the subtree root and its
-            immediate children will be returned. A metadata request can be
-            combined with a paths filter operation to address multiple nodes. If
-            it is combined with any other filter variant an error message is
-            returned.<br>
-            The response is a JSON formatted object containing key-value pairs
-            for each addressed node. The server MAY support the metadata
-            request.<br>
-            Example can be found in the
-            <a
-               data-link-type="dfn"
-               href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Transport.html#https-service-discovery-read"
-               >section 5.2.2.1.4 Signal Discovery Read</a
-            >
-            in [[TRANSPORT]] specification.<br>
-         </p>
-
-         <section id="filter-forest-discovery">
-            <h2>Forest Discovery</h2>
-            <p>
-               A metadata request can also be used by the client to retrieve
-               information about the set of trees that the server manages, a so
-               called "forest discovery". This request must have a path starting
-               with the root node name "HIM" which may be appended with one dot
-               delimited segment name to address a specific tree in the forest.
-               The response contains all the addressed metadata in the HIM
-               configuration file except for the "local" property which holds
-               the path to the tree in the local file system.<br>
-               The forest discovery request is the only request type that is
-               allowed on the HIM configuration file data, all others will
-               get an error response.<br>
-               A server that does not utilize a HIM file for representing the set of trees it manages,
-               if it e. g. manages a predefined, static set of trees,
-               MUST be able to respond to the request e. g. by having a predefined, static response
-               describing the trees it manages.
-               The response shall have the same content as if it was created
-               from a HIM configuration file describing the forest.
-            </p>
-         </section>
       </section>
 
       <section id="multiple-signals-request">
@@ -3436,26 +3382,6 @@ delimiter    = "." / "/"
                 },
                 {
                     "properties": {
-                        "metadata": {
-                            "type": "object",
-                            "description": "The metadata"
-                        },
-                        "ts": {
-                            "description": "The time stamp",
-                            "type": "string"
-                        },
-                        "requestId": {
-                            "description": "The request id",
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "metadata",
-                        "ts"
-                    ]
-                },
-                {
-                    "properties": {
                         "error": {
                             "$ref": "https://covesa.global/vissv4.0/error.schema.json"
                         },
@@ -4061,39 +3987,6 @@ delimiter    = "." / "/"
                     },
                     "required": [
                         "parameter"
-                    ]
-                },
-                {
-                    "oneOf": [
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        },
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        }
                     ]
                 }
             ]
@@ -4832,14 +4725,6 @@ Server.Config.Service.Protocol:
             <tr>
                <td>history</td>
                <td><a href="#history-filter-operation">Historic data access</a></td>
-            </tr>
-            <tr>
-               <td>metadata</td>
-               <td><a href="#metadata-request">Metadata access</a></td>
-            </tr>
-            <tr>
-               <td>metadata_forest</td>
-               <td><a href="#filter-forest-discovery">Forest discovery with the metadata filter</a>. Supported if metadata is supported.</td>
             </tr>
          </table>
          The filter combinations that a server supports on top of the mandatory support are

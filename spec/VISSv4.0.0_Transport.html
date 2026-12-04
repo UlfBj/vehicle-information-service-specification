@@ -151,6 +151,7 @@
         It adds support for vehicle services (the HIM service profile, described in the [[SERVICES]] document),
         and it restructures the server capabilities tree so that it mirrors the feature lists that are used by the configuration profile templates,
         see the Server Capabilities appendix in [[CORE]].
+        The metadata filter variant is removed, as the signal discovery and forest discovery methods provide the same functionality.
       </p>     
       <p>
         This specification consists of four parts, [[CORE]], [[PAYLOAD ENCODING]], [[SERVICES]], and TRANSPORT. This document, the VISS version 4.0.0 TRANSPORT specification,
@@ -735,37 +736,6 @@
                 "data": {"path": "Vehicle.Acceleration.Longitudinal", "dp": [{"value": "0.123", "ts": "2020-04-15T13:00:00Z"}, {"value": "0.125", "ts": "2020-04-15T13:37:02Z"}]},
                 "requestId": "5688",
                 "ts": "2020-04-15T13:37:02Z"
-              }
-              </code></pre>
-            </p>
-          </section>
-
-          <section id="wss-signal-discovery-read">
-            <h2>Signal Discovery Read</h2>
-            <p>
-              To retrieve metadata about the tree, the client MAY issue a signal discovery read request.
-              This is realized by adding a "filter" object following the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#metadata-request">section 7.7 Metadata Filter Operation</a> described in the [[CORE]] specification.
-              The response includes metadata for all nodes in the subtree rooted at the node specified by the path, 
-              limited to the number of generations set by the "parameter" value.
-            </p>
-            <p>
-              <b>Example:</b><br>
-              Request:
-              <pre><code>
-              {
-                "action": "get",
-                "path": "Vehicle.Powertrain.FuelSystem",
-                "filter":{"variant":"metadata", "parameter":"2"},
-                "requestId": "5687"
-              }
-              </code></pre>
-              Response:
-              <pre><code>
-              {
-                "action": "get",
-                "requestId": "5687",
-                "metadata": {"FuelSystem":{"type":"branch","children":["HybridType", ... ]}},
-                "ts": "2020-04-15T13:37:00Z"
               }
               </code></pre>
             </p>
@@ -1516,8 +1486,6 @@
               }
                </code></pre>
             </p>
-            Both signal and forest discovery can also be performed using the Read method together with a metadata filter variant as shown in
-            <a href="#wss-signal-discovery-read"></a>.
           </section>
         </section>
       </section>
@@ -1532,6 +1500,8 @@
           <li>The path is included as part of the URL.</li>
           <li>A filter expression is added to the URL as a query string.</li>
           <li>The HTTP methods GET and POST are used instead of the "action" field.</li>
+          <li>The signal discovery and the forest discovery are requested by a POST request to the path of the root node of the
+              sub-tree that metadata is requested for, with the "depth" parameter in the request body, see <a href="#https-discovery"></a>.</li>
           <li>The multiple tree addressability Read and the multiple data Update are requested by a POST request to the root path ("/"),
               with the "data" array in the request body, see <a href="#https-multiple-read"></a> and <a href="#https-multiple-update"></a>.</li>
         </ul>
@@ -1775,21 +1745,31 @@
             </p>
           </section>
 
-          <section id="https-service-discovery-read">
-            <h2>Signal Discovery Read</h2>
+          <section id="https-discovery">
+            <h2>Discovery</h2>
             <p>
-              The signal discovery request uses the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#metadata-request">section 7.7 Metadata Filter Operation</a> 
-              described in the [[CORE]] specification to retrieve metadata from a specified subtree in the tree.
-              A successful response will contain the requested metadata from all nodes of the subtree defined by 
-              the subtree root node addressed by the path. 
-              The depth of metadata retrieval is controlled by the "parameter" value.<br><br>
-              <b>Example:</b><br>
+              The client MAY send a HTTPS POST request to retrieve metadata from a specified subtree in the tree,
+              as defined for <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#signal-discovery">Signal Discovery</a> and
+              <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Core.html#forest-discovery">Forest Discovery</a> in the [[CORE]] specification.
+              The path in the URL addresses the root node of the subtree, for a forest discovery it starts with the root node name "HIM".
+              The request body contains the "depth" parameter, which sets the number of descendant generations that metadata will maximally be returned from.
+              A successful response will contain the requested metadata from all nodes of the subtree defined by
+              the subtree root node addressed by the path, in the same format as defined for the corresponding WebSocket message,
+              with the "action" and "requestId" attributes omitted.<br>
+              The server SHALL distinguish this request from the Update request (see <a href="#https-update"></a>), which is also a POST request to a path,
+              by the parameter in the request body. If the body contains "depth" the request is a discovery request,
+              if it contains "value" it is an Update request. The server SHALL NOT base this decision on any other property of the request body.<br><br>
+              <b>Signal discovery example:</b><br>
               Request:
               <pre><code>
-              GET /Vehicle/Powertrain/FuelSystem?filter={"variant":"metadata", "parameter":"0"}   HTTP/1.1
+              POST /Vehicle/Powertrain/FuelSystem   HTTP/1.1
               Host: 127.0.0.1:1337
+              Content-Type: application/json
               Accept: application/json
 	      ...
+              {
+                "depth": "0"
+              }
               </code></pre>
               Response:
               <pre><code>
@@ -1798,6 +1778,28 @@
 	      ...
               {
                 "metadata": {"FuelSystem":{"type":"branch","description":"Fuel system data.","children":{"HybridType, ... }}},
+                "ts": "2020-04-15T13:37:00Z"
+              }
+              </code></pre>
+              <b>Forest discovery example:</b><br>
+              Request:
+              <pre><code>
+              POST /HIM   HTTP/1.1
+              Host: 127.0.0.1:1337
+              Content-Type: application/json
+              Accept: application/json
+	      ...
+              {
+                "depth": "0"
+              }
+              </code></pre>
+              Response:
+              <pre><code>
+              HTTP/1.1 200 OK
+              Content-Type: application/json; charset=utf-8
+	      ...
+              {
+                "metadata": {"HIM":{"Vehicle":{"domain": "Vehicle.Truck.VehicleData", ...}, "Trailer1":{"domain": "Vehicle.Trailer.VehicleData" ...}, ... }},
                 "ts": "2020-04-15T13:37:00Z"
               }
               </code></pre>
@@ -1814,6 +1816,8 @@
           If an error occurs, e.g. because the client is not authorized to set the requested value, or the value is read-only,
           the server SHALL return a
           <a href="#dfn-seterrorresponse" class="internalDFN" data-link-type="dfn">setErrorResponse</a> message.
+          The request body contains the "value" parameter. A POST request to a path with a body containing the "depth" parameter
+          is instead a discovery request, see <a href="#https-discovery"></a>.
           </p>
           <p>
             <b>Example:</b>

@@ -42,7 +42,7 @@ Completed configuration profiles are stored directly in this folder. The blank t
    | v3.1 | HIM vehicle data profile rule set, forests of trees, forest inquiry, Unix Domain Sockets, Update `timestamp`. |
    | v3.2 | Multiple tree Read, multiple data Update, Signal Discovery and Forest Discovery methods. |
    | v3.3 | HIM Data profile support, `Server.Support.Profile` in the Server tree, multiple tree Read and multiple data Update over HTTP. |
-| v4.0.0 | Draft. Service profile with the invoke, monitor, cancel and discover methods. The Server tree is restructured and is not backwards compatible. `Server.Support` mirrors the feature lists of the template, so every section 4 identifier is a Server tree value. New identifiers for methods, `metadata_forest` and optional behaviors. |
+| v4.0.0 | Draft. Service profile with the invoke, monitor, cancel and discover methods. The Server tree is restructured and is not backwards compatible. `Server.Support` mirrors the feature lists of the template, so every section 4 identifier is a Server tree value. New identifiers for methods and optional behaviors. The `metadata` filter variant is removed, signal and forest discovery are done with the `signal_discovery` and `forest_discovery` methods. |
 
 2. **Copy the template** to this folder and rename it (see the naming convention below).
 3. **Fill in the document.** Replace every `{{PLACEHOLDER}}`, select R (required), O (optional), X (excluded)
