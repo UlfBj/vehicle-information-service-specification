@@ -99,6 +99,33 @@
                 {
                     "properties": {
                         "data": {
+                            "description": "The paths, multiple tree addressability read request",
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "authorization": {
+                            "description": "The access token",
+                            "type": "string"
+                        },
+                        "dc": {
+                            "description": "The data compression scheme",
+                            "type": "string"
+                        },
+                        "requestId": {
+                            "description": "The request id",
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "data"
+                    ]
+                },
+                {
+                    "properties": {
+                        "data": {
                             "$ref": "https://covesa.global/vissv4.0/data.schema.json"
                         },
                         "ts": {
@@ -112,26 +139,6 @@
                     },
                     "required": [
                         "data",
-                        "ts"
-                    ]
-                },
-                {
-                    "properties": {
-                        "metadata": {
-                            "type": "object",
-                            "description": "The metadata"
-                        },
-                        "ts": {
-                            "description": "The time stamp",
-                            "type": "string"
-                        },
-                        "requestId": {
-                            "description": "The request id",
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "metadata",
                         "ts"
                     ]
                 },
@@ -189,6 +196,47 @@
                     "required": [
                         "path",
                         "value"
+                    ]
+                },
+                {
+                    "properties": {
+                        "data": {
+                            "description": "The path/value objects, multiple data update request",
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "path": {
+                                        "description": "The path",
+                                        "type": "string"
+                                    },
+                                    "value": {
+                                        "description": "The value",
+                                        "$ref": "https://covesa.global/vissv4.0/value.schema.json"
+                                    }
+                                },
+                                "required": [
+                                    "path",
+                                    "value"
+                                ]
+                            },
+                            "minItems": 1
+                        },
+                        "authorization": {
+                            "description": "The access token",
+                            "type": "string"
+                        },
+                        "requestId": {
+                            "description": "The request id",
+                            "type": "string"
+                        },
+                        "ts": {
+                            "description": "The time stamp",
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "data"
                     ]
                 },
                 {
@@ -701,39 +749,6 @@
                     },
                     "required": [
                         "parameter"
-                    ]
-                },
-                {
-                    "oneOf": [
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        },
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        }
                     ]
                 }
             ]

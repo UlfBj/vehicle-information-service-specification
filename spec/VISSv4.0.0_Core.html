@@ -205,7 +205,8 @@
          This specification, the version 4.0.0, is not backwards compatible with earlier versions.
          It adds support for vehicle services (the HIM service profile, described in the [[SERVICES]] document),
          and it restructures the server capabilities tree so that it mirrors the feature lists that are used by the configuration profile templates,
-         see the <a href="#server-capabilities">Server Capabilities</a>  appendix.
+         see the <a href="#server-capabilities">Server Capabilities</a> appendix.
+         The metadata filter variant is removed, as the signal discovery and forest discovery methods provide the same functionality.
       </p>
       <p>
          There are four parts to this specification, CORE, [[TRANSPORT]],
@@ -276,9 +277,11 @@
         <p>
         VISSv3.1 introduced support for the HIM VehicleData profile, earlier versions supported the rule set defined in the VSS project.
         These two models are plugin compatible, so it did not lead to any substantial changes of the specification.
-        This version introduces support for another of the HIM information profiles, the Data profile.
+        VISSv3.3 introduced support for another of the HIM information profiles, the Data profile,
+        and this version introduces support for the Service profile.
         The VISS documents Core, Transport and Payload Encoding refer to the VehicleData profile.
         The <a href="#data-profile">Data Profile</a> chapter describes the difference to these documents when referring to the Data profile instead.<br>
+        The <a href="#service-profile">Service Profile</a> chapter describes how services are supported by VISS.<br>
         A VISS server must support at least one profile. The server profile support is shown in the <a href="#server-capabilities">server capabilities tree</a>.<br>
         A tree must define its domain using only one profile. A server may manage a set of trees with mixed profiles.
         </p>
@@ -321,6 +324,19 @@
                </tbody>
             </table>
           A server supporting both the VehicleData profile and the Data profile must support the same set of capabilities for both profiles.
+          </p>
+       </section>
+       <section id="service-profile">
+          <h2>Service Profile</h2>
+          <p>
+          The Service profile uses the HIM service profile, which describes the signature of a service
+          (procedure name, input parameters and output parameters) as nodes in a tree.
+          A tree that is based on the Service profile is accessed with the methods invoke, monitor, cancel, and discover,
+          which are defined in the [[SERVICES]] specification and not in this document.
+          The VehicleData profile and the Data profile are about signals, so the requirement above that a server supporting both
+          must support the same set of capabilities for both does not apply to the Service profile.
+          The supported service methods and service filter variants are shown in the
+          <a href="#server-capabilities">server capabilities tree</a>.
           </p>
        </section>
      </section>
@@ -1012,9 +1028,7 @@ delimiter    = "." / "/"
                information about the resources that the server manages, i. e. to "discover" the resources.<br>
                Resources can be of two conceptually different types - vehicle signals or "signal domains".
                In the former case the response contains metadata about vehicle signals, while in the latter case it contains metadata about
-               the set of trees that the server manages.<br>
-               In addition to the two discovery methods described below it is also possible to retrieve this metadata by using
-               the <a href="#metadata-request">metadata</a> filter in a Read request. This alternative is likely to be deprecated in a coming major version update.
+               the set of trees that the server manages.
             </p>
 
          <section id="signal-discovery">
@@ -1068,7 +1082,8 @@ delimiter    = "." / "/"
                <li>
                   <a>path</a> The path to the node that will act as root for the sub-tree
                   from which metadata will be returned.
-                  This node must be a branch node type.
+                  The path must start with the root node name "HIM", which may be appended with one dot
+                  delimited segment name to address a specific tree in the forest.
                </li>
                <li>
                   depth The number of descendant generations that metadata will maximally be returned from.
@@ -1084,6 +1099,16 @@ delimiter    = "." / "/"
                   <a>timestamp</a> The server execution time of the request.
                </li>
             </ul>
+            The response contains all the addressed metadata in the HIM configuration file except for the "local" property
+            which holds the path to the tree in the local file system.<br>
+            The forest discovery request is the only request type that is allowed on the HIM configuration file data,
+            all others will get an error response.<br>
+            A server that does not utilize a HIM file for representing the set of trees it manages,
+            if it e. g. manages a predefined, static set of trees,
+            MUST be able to respond to the request e. g. by having a predefined, static response
+            describing the trees it manages.
+            The response shall have the same content as if it was created
+            from a HIM configuration file describing the forest.
          </section>
          </section>
       </section>
@@ -1314,15 +1339,6 @@ delimiter    = "." / "/"
                      <li>
                         Captured data from a time period from current time and
                         backwards in time.
-                     </li>
-                  </ul>
-               </li>
-               <li>
-                  <u>metadata</u>:
-                  <ul>
-                     <li>
-                        The response contains the metadata of the addressed
-                        sub-tree.
                      </li>
                   </ul>
                </li>
@@ -1579,61 +1595,6 @@ delimiter    = "." / "/"
             >
             in [[TRANSPORT]] specification.
          </p>
-      </section>
-
-      <section id="metadata-request">
-         <h2>Metadata Filter Operation</h2>
-         <p>
-            A metadata request allows a client to do a so called "signal
-            discovery", i. e. to retrieve metadata associated with tree node(s),
-            rather than the actual signal data.<br>
-            The metadata is retrieved from the tree that is deployed in the
-            vehicle. This request variant is sometimes referred to as a signal
-            discovery request.<br>
-            The path in the request MAY point to either a leaf node or a branch
-            node. The "parameter" value in the filter expression sets the number
-            of descendant generations that metadata will maximally be returned
-            from. If it is set to zero then there is no limit set and the entire
-            sub-tree that has the addressed node as root will be returned. If it
-            is set to two then the metadata from the subtree root and its
-            immediate children will be returned. A metadata request can be
-            combined with a paths filter operation to address multiple nodes. If
-            it is combined with any other filter variant an error message is
-            returned.<br>
-            The response is a JSON formatted object containing key-value pairs
-            for each addressed node. The server MAY support the metadata
-            request.<br>
-            Example can be found in the
-            <a
-               data-link-type="dfn"
-               href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Transport.html#https-service-discovery-read"
-               >section 5.2.2.1.4 Signal Discovery Read</a
-            >
-            in [[TRANSPORT]] specification.<br>
-         </p>
-
-         <section id="filter-forest-discovery">
-            <h2>Forest Discovery</h2>
-            <p>
-               A metadata request can also be used by the client to retrieve
-               information about the set of trees that the server manages, a so
-               called "forest discovery". This request must have a path starting
-               with the root node name "HIM" which may be appended with one dot
-               delimited segment name to address a specific tree in the forest.
-               The response contains all the addressed metadata in the HIM
-               configuration file except for the "local" property which holds
-               the path to the tree in the local file system.<br>
-               The forest discovery request is the only request type that is
-               allowed on the HIM configuration file data, all others will
-               get an error response.<br>
-               A server that does not utilize a HIM file for representing the set of trees it manages,
-               if it e. g. manages a predefined, static set of trees,
-               MUST be able to respond to the request e. g. by having a predefined, static response
-               describing the trees it manages.
-               The response shall have the same content as if it was created
-               from a HIM configuration file describing the forest.
-            </p>
-         </section>
       </section>
 
       <section id="multiple-signals-request">
@@ -3421,26 +3382,6 @@ delimiter    = "." / "/"
                 },
                 {
                     "properties": {
-                        "metadata": {
-                            "type": "object",
-                            "description": "The metadata"
-                        },
-                        "ts": {
-                            "description": "The time stamp",
-                            "type": "string"
-                        },
-                        "requestId": {
-                            "description": "The request id",
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "metadata",
-                        "ts"
-                    ]
-                },
-                {
-                    "properties": {
                         "error": {
                             "$ref": "https://covesa.global/vissv4.0/error.schema.json"
                         },
@@ -4047,39 +3988,6 @@ delimiter    = "." / "/"
                     "required": [
                         "parameter"
                     ]
-                },
-                {
-                    "oneOf": [
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        },
-                        {
-                            "properties": {
-                                "variant": {
-                                    "const": "metadata"
-                                },
-                                "parameter": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
-                                }
-                            },
-                            "required": [
-                                "parameter"
-                            ]
-                        }
-                    ]
                 }
             ]
         },
@@ -4259,7 +4167,7 @@ delimiter    = "." / "/"
          Server tree.
       </p>
 
-      <section>
+      <section id="server-tree">
          <h3>Server Tree</h3>
          <p>
             The Server tree MUST contain the structures listed below. Additional
@@ -4286,181 +4194,372 @@ delimiter    = "." / "/"
                The Protocol node MUST be an attribute with a string array
                datatype with members defining the supported transport protocols.
             </li>
+            <li>
+               The other children of the Support node are string array attributes, or in the case of
+               Service a branch containing string array attributes.
+               A feature area for which the server supports no features MAY be omitted from the tree,
+               which is then equivalent to an empty array.
+            </li>
          </ul>
-         Below follows an example of a server capabilities tree.
+         The Support branch is structured to mirror the feature lists that are used to define
+         configuration profiles, see the configuration profile templates in the
+         <a href="https://github.com/UlfBj/vehicle-information-service-specification/tree/v4.0.0/specConfigurations">specConfigurations</a>
+         directory. There is one list per feature area, in the same order as the sections in the templates,
+         and the members of the lists are the feature identifiers defined in <a href="#server-feature-naming"></a>.
+         The table below shows the mapping between the Server tree nodes and the template sections.
+         <table style="width: 90%">
+            <tr>
+               <th>Server tree node</th>
+               <th>Feature area</th>
+               <th>Template section</th>
+            </tr>
+            <tr>
+               <td>Server.Support.Method</td>
+               <td>Optional methods</td>
+               <td>4.2 Methods</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Filter</td>
+               <td>Filters</td>
+               <td>4.3 Filters</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Protocol</td>
+               <td>Transport protocols</td>
+               <td>4.4 Transport protocols</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Encoding</td>
+               <td>Payload encoding</td>
+               <td>4.5 Payload encoding</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Security, Server.Config.AccessControl.Flow</td>
+               <td>Security and access control</td>
+               <td>4.6 Security and access control</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Filetransfer</td>
+               <td>File transfer</td>
+               <td>4.7 File transfer</td>
+            </tr>
+            <tr>
+               <td>Server.Support.DataCompression</td>
+               <td>Data compression</td>
+               <td>4.8 Data compression</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Profile</td>
+               <td>Profiles</td>
+               <td>4.9 Profiles</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Service.Method, Server.Support.Service.Filter</td>
+               <td>Services</td>
+               <td>4.10 Services</td>
+            </tr>
+            <tr>
+               <td>Server.Support.Behavior</td>
+               <td>Other optional behaviors</td>
+               <td>4.12 Other optional behaviors</td>
+            </tr>
+         </table>
+         <br>
+         Features that are mandatory in this specification, e. g. the Read and Update methods, the JSON payload format and
+         transport security, are not listed in the Server tree.
+         Features that a configuration profile marks as excluded (X) are simply not listed by a server that conforms to it.
+         The template section 4.11 (Data model and trees) describes the content of the trees,
+         and it has no corresponding nodes in the Server tree.<br>
+         Below follows an example of a server capabilities tree. The same tree is also found in the resource file
+         server.yml.txt.
          <pre>
-          #
-          # The server capabilities declaration.
-          #
-          Server:
-            type: branch
-            description: Root for the server capabilities.
-          
-          Server.Support:
-            type: branch
-            description: Top branch declaring the server supported features.
-            
-          Server.Support.Profile:
-            type: attribute
-            datatype: string[]
-            description: List of supported profiles.
-          
-          Server.Support.Protocol:
-            type: attribute
-            datatype: string[]
-            description: List of supported transport protocols.
-          
-          Server.Support.Security:
-            type: attribute
-            datatype: string[]
-            description: List of supported security related features.
-          
-          Server.Support.Filter:
-            type: attribute
-            datatype: string[]
-            description: List of supported filter features.
-          
-          Server.Support.Encoding:
-            type: attribute
-            datatype: string[]
-            description: List of supported payload encoding features.
-          
-          Server.Support.Filetransfer:
-            type: attribute
-            datatype: string[]
-            description: List of supported file transfer features.
-          
-          Server.Support.DataCompression:
-            type: attribute
-            datatype: string[]
-            description: List of supported data compression features.
-          
-          Server.Config:
-            type: branch
-            description: Top branch declaring the configuration of server supported features.
-            
-          Server.Config.Protocol:
-            type: branch
-            description: Top branch declaring the configuration of server supported protocols.
-            
-          Server.Config.Protocol.Http:
-            type: branch
-            description: Top branch for the server supported HTTP protocol.
-          
-          Server.Config.Protocol.Http.Primary:
-            type: branch
-            description: HTTP configuration for the primary payload format.
-          
-          Server.Config.Protocol.Http.Primary.PortNum:
-            type: attribute
-            datatype: uint32
-            description: HTTP port number for the primary payload format.
-          
-          Server.Config.Protocol.Websocket:
-            type: branch
-            description: Top branch for the server supported Websocket protocol.
-          
-          Server.Config.Protocol.Websocket.Primary:
-            type: branch
-            description: Websocket configuration for the primary payload format.
-          
-          Server.Config.Protocol.Websocket.Primary.PortNum:
-            type: attribute
-            datatype: uint32
-            description: Websocket protocol port number for the primary payload format.
-          
-          Server.Config.Protocol.Websocket.Protobuf:
-            type: branch
-            description: Websocket configuration for the protobuf encoded payload format.
-          
-          Server.Config.Protocol.Websocket.Protobuf.PortNum:
-            type: attribute
-            datatype: uint32
-            description: Websocket protocol port number for the protobuf encoded payload format.
-          
-          Server.Config.Protocol.Mqtt:
-            type: branch
-            description: Top branch for the server supported MQTT protocol.
-          
-          Server.Config.Protocol.Mqtt.PortNum:
-            type: attribute
-            datatype: uint32
-            description: MQTT port number.
-          
-          Server.Config.Protocol.Mqtt.Primary:
-            type: branch
-            description: MQTT configuration for the primary payload format.
-          
-          Server.Config.Protocol.Mqtt.Primary.Topic:
-            type: attribute
-            datatype: string
-            description: MQTT topic name for the primary payload format.
-          
-          Server.Config.Protocol.Mqtt.Protobuf:
-            type: branch
-            description: MQTT configuration for the protobuf encoded payload format.
-          
-          Server.Config.Protocol.Mqtt.Protobuf.Topic:
-            type: attribute
-            datatype: string
-            description: MQTT topic name for the protobuf encoded payload format.
-          
-          Server.Config.Protocol.Mqtt.Protobuf.DataCompression:
-            type: attribute
-            datatype: string[]
-            description: List of supported data compression variants.
-          
-          Server.Config.Protocol.Grpc:
-            type: branch
-            description: Top branch for the server supported gRPC protocol.
-          
-          Server.Config.Protocol.Grpc.Protobuf:
-            type: branch
-            description: gRPC configuration with the protobuf encoded payload format.
-          
-          Server.Config.Protocol.Grpc.Protobuf.PortNum:
-            type: attribute
-            datatype: uint32
-            description: gRPC port number for the protobuf encoded payload format.
-          
-          Server.Config.Protocol.UDS:
-            type: branch
-            description: Top branch for the server supported Unix Domain Socket protocol.
+#
+# The server capabilities declaration.
+#
+# The Support branch mirrors the feature lists in the VISS configuration profile
+# templates (specConfigurations/templates), one list per template section and in the
+# same order. The list values are the feature identifiers defined in the Core appendix
+# "Server Capabilities", section "Server Feature Naming".
+# The Config branch is organized by the same feature areas. The transport protocol
+# identifiers are used as node names with the first letter in upper case
+# (ws -&gt; Ws, http -&gt; Http, mqtt -&gt; Mqtt, grpc -&gt; Grpc, uds -&gt; Uds).
+#
+Server:
+  type: branch
+  description: Root for the server capabilities.
 
-          Server.Config.Protocol.UDS.Socket:
-            type: attribute
-            datatype: string
-            description: UDS socket file path.
+Server.Support:
+  type: branch
+  description: Top branch declaring the server supported features.
 
-          Server.Config.AccessControl:
-            type: branch
-            description: Access control configuration.
-          
-          Server.Config.AccessControl.AgtsUrl:
-            type: attribute
-            datatype: string
-            description: Access Grant Token Server URL including port number and path.
-          
-          Server.Config.AccessControl.AtsPortNum:
-            type: attribute
-            datatype: uint32
-            description: Access Token Server port number.
-          
-          Server.Config.AccessControl.Flow:
-            type: attribute
-            datatype: string
-            description: Supported access control flows.
-          
-          Server.Config.Consent:
-            type: branch
-            description: Consent configuration.
-          
-          Server.Config.Consent.Ecf:
-            type: attribute
-            datatype: string
-            description: External Consent Framework description.
-        </pre
-         >
+Server.Support.Method:
+  type: attribute
+  datatype: string[]
+  description: List of supported optional methods (template section Methods).
+
+Server.Support.Filter:
+  type: attribute
+  datatype: string[]
+  description: List of supported filter features (template section Filters).
+
+Server.Support.Protocol:
+  type: attribute
+  datatype: string[]
+  description: List of supported transport protocols (template section Transport protocols).
+
+Server.Support.Encoding:
+  type: attribute
+  datatype: string[]
+  description: List of supported payload encoding features (template section Payload encoding).
+
+Server.Support.Security:
+  type: attribute
+  datatype: string[]
+  description: List of supported security related features (template section Security and access control).
+
+Server.Support.Filetransfer:
+  type: attribute
+  datatype: string[]
+  description: List of supported file transfer features (template section File transfer).
+
+Server.Support.DataCompression:
+  type: attribute
+  datatype: string[]
+  description: List of supported data compression features (template section Data compression).
+
+Server.Support.Profile:
+  type: attribute
+  datatype: string[]
+  description: List of supported profiles (template section Profiles).
+
+Server.Support.Service:
+  type: branch
+  description: Top branch declaring the supported features of the Service profile (template section Services).
+
+Server.Support.Service.Method:
+  type: attribute
+  datatype: string[]
+  description: List of supported service methods.
+
+Server.Support.Service.Filter:
+  type: attribute
+  datatype: string[]
+  description: List of supported service filter variants, and variant combinations.
+
+Server.Support.Behavior:
+  type: attribute
+  datatype: string[]
+  description: List of supported optional behaviors (template section Other optional behaviors).
+
+Server.Config:
+  type: branch
+  description: Top branch declaring the configuration of server supported features.
+
+Server.Config.Protocol:
+  type: branch
+  description: Top branch declaring the configuration of server supported protocols.
+
+Server.Config.Protocol.Ws:
+  type: branch
+  description: Top branch for the server supported WebSocket protocol (ws).
+
+Server.Config.Protocol.Ws.Primary:
+  type: branch
+  description: WebSocket configuration for the primary payload format.
+
+Server.Config.Protocol.Ws.Primary.PortNum:
+  type: attribute
+  datatype: uint32
+  description: WebSocket protocol port number for the primary payload format.
+
+Server.Config.Protocol.Ws.Protobuf:
+  type: branch
+  description: WebSocket configuration for the protobuf encoded payload format.
+
+Server.Config.Protocol.Ws.Protobuf.PortNum:
+  type: attribute
+  datatype: uint32
+  description: WebSocket protocol port number for the protobuf encoded payload format. Omitted if a sub-protocol is used instead.
+
+Server.Config.Protocol.Ws.Protobuf.SubProtocol:
+  type: attribute
+  datatype: string
+  description: WebSocket sub-protocol name for the protobuf encoded payload format. Omitted if a separate port number is used instead.
+
+Server.Config.Protocol.Http:
+  type: branch
+  description: Top branch for the server supported HTTP protocol (http).
+
+Server.Config.Protocol.Http.Primary:
+  type: branch
+  description: HTTP configuration for the primary payload format.
+
+Server.Config.Protocol.Http.Primary.PortNum:
+  type: attribute
+  datatype: uint32
+  description: HTTP port number for the primary payload format.
+
+Server.Config.Protocol.Mqtt:
+  type: branch
+  description: Top branch for the server supported MQTT protocol (mqtt).
+
+Server.Config.Protocol.Mqtt.PortNum:
+  type: attribute
+  datatype: uint32
+  description: MQTT port number.
+
+Server.Config.Protocol.Mqtt.Primary:
+  type: branch
+  description: MQTT configuration for the primary payload format.
+
+Server.Config.Protocol.Mqtt.Primary.Topic:
+  type: attribute
+  datatype: string
+  description: MQTT topic name for the primary payload format.
+
+Server.Config.Protocol.Mqtt.Protobuf:
+  type: branch
+  description: MQTT configuration for the protobuf encoded payload format.
+
+Server.Config.Protocol.Mqtt.Protobuf.Topic:
+  type: attribute
+  datatype: string
+  description: MQTT topic name for the protobuf encoded payload format.
+
+Server.Config.Protocol.Grpc:
+  type: branch
+  description: Top branch for the server supported gRPC protocol (grpc).
+
+Server.Config.Protocol.Grpc.Protobuf:
+  type: branch
+  description: gRPC configuration with the protobuf encoded payload format.
+
+Server.Config.Protocol.Grpc.Protobuf.PortNum:
+  type: attribute
+  datatype: uint32
+  description: gRPC port number for the protobuf encoded payload format.
+
+Server.Config.Protocol.Uds:
+  type: branch
+  description: Top branch for the server supported Unix Domain Socket protocol (uds).
+
+Server.Config.Protocol.Uds.Socket:
+  type: attribute
+  datatype: string
+  description: UDS socket file path, including the file name.
+
+Server.Config.AccessControl:
+  type: branch
+  description: Access control configuration, relevant if accesscontrol is listed in Server.Support.Security.
+
+Server.Config.AccessControl.AgtsUrl:
+  type: attribute
+  datatype: string
+  description: Access Grant Token Server URL including port number and path.
+
+Server.Config.AccessControl.AtsPortNum:
+  type: attribute
+  datatype: uint32
+  description: Access Token Server port number.
+
+Server.Config.AccessControl.Flow:
+  type: attribute
+  datatype: string[]
+  description: List of supported access control flows (template section Security and access control).
+
+Server.Config.Consent:
+  type: branch
+  description: Consent configuration, relevant if consent is listed in Server.Support.Security.
+
+Server.Config.Consent.Ecf:
+  type: attribute
+  datatype: string
+  description: External Consent Framework description.
+
+Server.Config.Filetransfer:
+  type: branch
+  description: Top branch for the file transfer data channel configuration, relevant if Server.Support.Filetransfer is not empty.
+
+Server.Config.Filetransfer.Ws:
+  type: branch
+  description: File transfer data channel configuration for the WebSocket protocol.
+
+Server.Config.Filetransfer.Ws.Mode:
+  type: attribute
+  datatype: string[]
+  description: List of file transfer features supported over WebSocket, values from Server.Support.Filetransfer.
+
+Server.Config.Filetransfer.Ws.PortNum:
+  type: attribute
+  datatype: uint32
+  description: WebSocket port number for the file transfer data channel.
+
+Server.Config.Filetransfer.Http:
+  type: branch
+  description: File transfer data channel configuration for the HTTP protocol.
+
+Server.Config.Filetransfer.Http.Mode:
+  type: attribute
+  datatype: string[]
+  description: List of file transfer features supported over HTTP, values from Server.Support.Filetransfer.
+
+Server.Config.Filetransfer.Http.PortNum:
+  type: attribute
+  datatype: uint32
+  description: HTTP port number for the file transfer data channel.
+
+Server.Config.Filetransfer.Mqtt:
+  type: branch
+  description: File transfer data channel configuration for the MQTT protocol.
+
+Server.Config.Filetransfer.Mqtt.Mode:
+  type: attribute
+  datatype: string[]
+  description: List of file transfer features supported over MQTT, values from Server.Support.Filetransfer.
+
+Server.Config.Filetransfer.Mqtt.Topic:
+  type: attribute
+  datatype: string
+  description: MQTT topic name for the file transfer data channel.
+
+Server.Config.DataCompression:
+  type: branch
+  description: Top branch for the data compression configuration, relevant if Server.Support.DataCompression is not empty.
+
+Server.Config.DataCompression.Ws:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over WebSocket, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Http:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over HTTP, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Mqtt:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over MQTT, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Grpc:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over gRPC, values from Server.Support.DataCompression.
+
+Server.Config.DataCompression.Uds:
+  type: attribute
+  datatype: string[]
+  description: List of data compression features supported over UDS, values from Server.Support.DataCompression.
+
+Server.Config.Service:
+  type: branch
+  description: Top branch for the service configuration, relevant if service is listed in Server.Support.Profile.
+
+Server.Config.Service.Protocol:
+  type: attribute
+  datatype: string[]
+  description: List of the transport protocols over which service requests are accepted, values from Server.Support.Protocol.
+         </pre>
          A feature that is supported in at least one configuration shall be
          registered on the Support branch. The Config branch shall contain the
          information needed for a client to utilize the feature, for all
@@ -4477,10 +4576,47 @@ delimiter    = "." / "/"
          <h3>Server Feature Naming</h3>
          The feature names that are used in the Server tree should for the
          features described in this specification use the names listed below.
+         The names are case sensitive.
+
+         <table style="width: 60%">
+            <tr>
+               <th>Method (Server.Support.Method)</th>
+               <th>Description</th>
+            </tr>
+            <tr>
+               <td>read_multiple_tree</td>
+               <td><a href="#multiple-tree-read">Multiple tree addressability Read</a></td>
+            </tr>
+            <tr>
+               <td>update_multiple</td>
+               <td><a href="#multiple-data-update">Multiple data Update</a></td>
+            </tr>
+            <tr>
+               <td>subscribe</td>
+               <td><a href="#subscribe">Subscribe</a></td>
+            </tr>
+            <tr>
+               <td>unsubscribe</td>
+               <td><a href="#unsubscribe">Unsubscribe</a>. Supported if subscribe is supported.</td>
+            </tr>
+            <tr>
+               <td>subscription</td>
+               <td><a href="#subscription">Subscription</a> (event messages). Supported if subscribe is supported.</td>
+            </tr>
+            <tr>
+               <td>signal_discovery</td>
+               <td><a href="#signal-discovery">Signal Discovery</a></td>
+            </tr>
+            <tr>
+               <td>forest_discovery</td>
+               <td><a href="#forest-discovery">Forest Discovery</a></td>
+            </tr>
+         </table>
+         <br>
 
          <table style="width: 50%">
             <tr>
-               <th>Profile</th>
+               <th>Profile (Server.Support.Profile)</th>
                <th>Description</th>
             </tr>
             <tr>
@@ -4491,12 +4627,16 @@ delimiter    = "." / "/"
                <td>data</td>
                <td><a href="#data-profile">Data profile</a></td>
             </tr>
+            <tr>
+               <td>service</td>
+               <td><a href="#service-profile">Service profile</a></td>
+            </tr>
          </table>
          <br>
 
          <table style="width: 80%">
             <tr>
-               <th>Protocol</th>
+               <th>Protocol (Server.Support.Protocol)</th>
                <th>Description</th>
             </tr>
             <tr>
@@ -4559,7 +4699,7 @@ delimiter    = "." / "/"
 
          <table style="width: 50%">
             <tr>
-               <th>Filter</th>
+               <th>Filter (Server.Support.Filter)</th>
                <th>Description</th>
             </tr>
             <tr>
@@ -4586,51 +4726,34 @@ delimiter    = "." / "/"
                <td>history</td>
                <td><a href="#history-filter-operation">Historic data access</a></td>
             </tr>
-            <tr>
-               <td>metadata</td>
-               <td><a href="#metadata-request">Metadata access</a></td>
-            </tr>
          </table>
-         <br>
+         The filter combinations that a server supports on top of the mandatory support are
+         expressed with the filter names combined with a plus sign (+) as delimiter, as described in
+         <a href="#filter-request"></a>.
+         <br><br>
 
          <table style="width: 50%">
             <tr>
-               <th>File transfer</th>
+               <th>Encoding (Server.Support.Encoding)</th>
                <th>Description</th>
             </tr>
             <tr>
-               <td>download</td>
-               <td>File download to vehicle</td>
-            </tr>
-            <tr>
-               <td>upload</td>
-               <td>File upload to client</td>
+               <td>protobuf</td>
+               <td>
+                  [[PAYLOAD ENCODING]]:
+                  <a
+                     data-link-type="dfn"
+                     href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_PayloadEncoding.html#protobuf-encoding"
+                     >Protobuf encoding</a
+                  >
+               </td>
             </tr>
          </table>
          <br>
-
-         <table style="width: 50%">
-            <tr>
-               <th>Data compression</th>
-               <th>Description</th>
-            </tr>
-            <tr>
-               <td>pathuid</td>
-               <td>Static UID path compression</td>
-            </tr>
-            <tr>
-               <td>pathlocal</td>
-               <td>Request local path compression</td>
-            </tr>
-            <tr>
-               <td>timestamplocal</td>
-               <td>Response local timestamp compression</td>
-            </tr>
-         </table>
 
          <table style="width: 60%">
             <tr>
-               <th>Security</th>
+               <th>Security (Server.Support.Security)</th>
                <th>Description</th>
             </tr>
             <tr>
@@ -4646,7 +4769,7 @@ delimiter    = "." / "/"
 
          <table style="width: 50%">
             <tr>
-               <th>Access Control Flow</th>
+               <th>Access Control Flow (Server.Config.AccessControl.Flow)</th>
                <th>Description</th>
             </tr>
             <tr>
@@ -4663,9 +4786,148 @@ delimiter    = "." / "/"
             </tr>
          </table>
          <br>
-      </section>
 
-      <section id="file-transfer" class="appendix">
+         <table style="width: 50%">
+            <tr>
+               <th>File transfer (Server.Support.Filetransfer)</th>
+               <th>Description</th>
+            </tr>
+            <tr>
+               <td>download</td>
+               <td>File download to vehicle</td>
+            </tr>
+            <tr>
+               <td>upload</td>
+               <td>File upload to client</td>
+            </tr>
+         </table>
+         <br>
+
+         <table style="width: 50%">
+            <tr>
+               <th>Data compression (Server.Support.DataCompression)</th>
+               <th>Description</th>
+            </tr>
+            <tr>
+               <td>pathuid</td>
+               <td>Static UID path compression</td>
+            </tr>
+            <tr>
+               <td>pathlocal</td>
+               <td>Request local path compression</td>
+            </tr>
+            <tr>
+               <td>timestamplocal</td>
+               <td>Response local timestamp compression</td>
+            </tr>
+         </table>
+         <br>
+
+         <table style="width: 60%">
+            <tr>
+               <th>Service method (Server.Support.Service.Method)</th>
+               <th>Description</th>
+            </tr>
+            <tr>
+               <td>invoke</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#invoke">Invoke</a>
+               </td>
+            </tr>
+            <tr>
+               <td>monitor</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#monitor">Monitor</a>
+               </td>
+            </tr>
+            <tr>
+               <td>cancel</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#cancel">Cancel</a>
+               </td>
+            </tr>
+            <tr>
+               <td>discover</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#service-discovery">Service Discovery</a>
+               </td>
+            </tr>
+         </table>
+         <br>
+
+         <table style="width: 60%">
+            <tr>
+               <th>Service filter (Server.Support.Service.Filter)</th>
+               <th>Description</th>
+            </tr>
+            <tr>
+               <td>timebased</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#filter-variant-timebased">Filter variant timebased</a>
+               </td>
+            </tr>
+            <tr>
+               <td>status</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#filter-variant-Status">Filter variant status</a>
+               </td>
+            </tr>
+            <tr>
+               <td>all</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#filter-variant-all">Filter variant all</a>
+               </td>
+            </tr>
+            <tr>
+               <td>none</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#filter-variant-none">Filter variant none</a>
+               </td>
+            </tr>
+            <tr>
+               <td>resource</td>
+               <td>
+                  [[SERVICES]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#filter-variant-resource">Filter variant resource</a>
+               </td>
+            </tr>
+         </table>
+         A service filter combination, which according to the <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Services.html#multiple-filters">Multiple Filters</a>
+         section always consists of the resource variant and one other variant, is expressed in the Server.Support.Service.Filter array
+         as the two names combined with a plus sign (+) as delimiter, with resource first, e. g. "resource+timebased".
+         <br><br>
+
+         <table style="width: 60%">
+            <tr>
+               <th>Behavior (Server.Support.Behavior)</th>
+               <th>Description</th>
+            </tr>
+            <tr>
+               <td>inline_error</td>
+               <td>
+                  [[TRANSPORT]]:
+                  <a data-link-type="dfn" href="https://raw.githack.com/UlfBj/vehicle-information-service-specification/v4.0.0/spec/VISSv4.0.0_Transport.html#in-line-error-reporting">In-line error reporting</a>
+                  for multiple signal requests
+               </td>
+            </tr>
+            <tr>
+               <td>out_of_order</td>
+               <td><a href="#out-of-order-request">Timestamp-based discarding of out-of-order Update requests</a></td>
+            </tr>
+         </table>
+         <br>
+      </section>
+   </section>
+
+   <section id="file-transfer" class="appendix">
          <h2>File Transfer</h2>
          <em>This appendix is non-normative.</em><br>
          File transfer use cases, where a client either sends or receives a file
@@ -4855,8 +5117,10 @@ delimiter    = "." / "/"
          <section>
             <h3>Data channel realization</h3>
             If file transfer is realized over any supported transport protocol,
-            this must then be shown in the server capabilities tree, together
-            with the information needed for a client to access the data channel.
+            this must then be shown in the Server.Config.Filetransfer branch of the server capabilities tree
+            (and the supported features download and upload in Server.Support.Filetransfer), together
+            with the information needed for a client to access the data channel,
+            i. e. the port number for the HTTP and WebSocket protocols, and the topic name for the MQTT protocol.
             The default mechanism for realizing a data channel is to assign a
             port number for it. The list below shows the recommended port
             numbers for the HTTP and WebSocket protocols.
@@ -4962,9 +5226,14 @@ delimiter    = "." / "/"
          Refer to the following sections for description of the supported
          compression schemes.<br>
          If the server supports data compression it SHALL declare the
-         compression schemes it supports in its server capabilities tree with an
-         expression A+B where A and B are the sum of the values representing the
-         supported schemes, respectively.<br>
+         compression schemes it supports in the Server.Support.DataCompression
+         node of its server capabilities tree, using the names pathuid (path compression bit 0),
+         pathlocal (path compression bit 1), and timestamplocal (timestamp compression bit 0),
+         see <a href="#server-feature-naming"></a>.
+         The Server.Config.DataCompression branch then declares for each supported
+         transport protocol which of these schemes that can be used over it.
+         The client combines the selected schemes in the "dc" request parameter
+         as the expression A+B described above.<br>
          If a client request for data compression is not supported, or
          impossible to realize, the server shall respond with an error message.
 
@@ -5069,7 +5338,6 @@ delimiter    = "." / "/"
           </code></pre>
          </section>
       </section>
-   </section>
 
    <section id="out-of-order-request" class="appendix">
       <h2>Out-of-order Request</h2>
